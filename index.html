@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SunuSchoolExpress - Plateforme SaaS Écoles Privées & Daaras Modernes 🇸🇳</title>
-  <meta name="description" content="Plateforme SaaS centralisée pour automatiser la gestion scolaire et coranique au Sénégal : inscriptions, paiements Wave & Orange Money, suivi Hizb/Juz, internat, bulletins et communication instantanée.">
+  <title>SunuSchoolExpress - Écoles Privées, Instituts Pro & Daaras Modernes 🇸🇳</title>
+  <meta name="description" content="Plateforme SaaS centralisée pour automatiser la gestion scolaire, instituts de formation pro et daaras modernes au Sénégal : inscriptions, paiements Wave & Orange Money, suivi Hizb/Juz, internat, bulletins et communication instantanée.">
   <link rel="canonical" href="https://sunuschoolexpress.com/">
-  <meta property="og:title" content="SunuSchoolExpress - Plateforme SaaS Écoles Privées & Daaras Modernes 🇸🇳">
+  <meta property="og:title" content="SunuSchoolExpress - Écoles Privées, Instituts Pro & Daaras Modernes 🇸🇳">
   <meta property="og:description" content="Plateforme SaaS centralisée pour automatiser la gestion scolaire et coranique au Sénégal : inscriptions, paiements Wave & Orange Money, bulletins MEN.">
   <meta property="og:url" content="https://sunuschoolexpress.com/">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="styles.css?v=4.2.8">
+  <link rel="stylesheet" href="styles.css?v=4.3.1">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#00D2B4">
@@ -1065,17 +1065,17 @@
         <div class="ws-school-meta">
           <h2>
             <span id="wsSchoolTitle">Mon Établissement</span>
-            <button type="button" onclick="renameCurrentEstablishment()" title="Modifier le nom de l'établissement" style="background: rgba(0, 210, 180, 0.15); border: 1px solid rgba(0, 210, 180, 0.35); color: #00D2B4; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; cursor: pointer; vertical-align: middle; margin-left: 0.4rem; font-weight: 700; transition: all 0.2s;">
+            <button type="button" onclick="renameCurrentEstablishment()" title="Modifier le nom de l'établissement" class="ws-btn-rename">
               ✏️ Modifier
             </button>
-            <span class="ws-plan-pill plan-starter" id="wsPlanBadge" onclick="openChangePlanModal()" style="cursor: pointer;" title="Cliquer pour changer de formule"></span>
+            <span class="ws-plan-pill plan-pro" id="wsPlanBadge" onclick="openChangePlanModal()" style="cursor: pointer;" title="Cliquer pour changer de formule"></span>
           </h2>
           <div class="ws-meta-details-row">
             <div class="ws-meta-code-city">
-              Identifiant Établissement : <strong style="color: var(--turquoise-400);" id="wsSchoolCode">SSE-SN-1786</strong> • Ville : <span id="wsSchoolCity">Dakar</span>
+              Identifiant Établissement : <strong class="text-turquoise" id="wsSchoolCode">SSE-SN-1786</strong> • Ville : <span id="wsSchoolCity">Dakar</span>
             </div>
             <div class="ws-meta-plan-row" style="display: none !important;">
-              <span class="ws-plan-label" style="color: var(--turquoise-400); font-weight: 700;">🏫 Établissement :</span>
+              <span class="ws-plan-label">🏫 Établissement :</span>
               <select id="wsTopEstablishmentSelector" class="form-input ws-etab-selector" onchange="switchWorkspaceEstablishment(this.value)" title="Changer d'établissement ou inscrire un nouvel établissement">
                 <!-- Rempli dynamiquement avec tous les établissements inscrits -->
               </select>
@@ -1118,11 +1118,11 @@
         </div>
 
         <!-- Bouton Partage Clés d'Accès pour l'Établissement -->
-        <button class="btn btn-gold ws-chip-btn ws-btn-share" id="wsShareAccessBtnTop" onclick="openShareAccessLinksModal()" title="Envoyer les liens d'accès aux Enseignants / Oustazs, Parents et Élèves">
+        <button class="btn ws-chip-btn ws-btn-share" id="wsShareAccessBtnTop" onclick="openShareAccessLinksModal()" title="Envoyer les liens d'accès aux Enseignants / Oustazs, Parents et Élèves">
           <span>🔗</span> Liens d'Accès
         </button>
 
-        <button class="btn btn-outline ws-chip-btn ws-btn-back" onclick="exitWorkspaceView()" title="Revenir à la page vitrine">
+        <button class="btn ws-chip-btn ws-btn-back" onclick="exitWorkspaceView()" title="Revenir à la page vitrine">
           ← Vitrine
         </button>
 
@@ -1280,21 +1280,21 @@
         <div id="wsOverview" class="ws-feature-container active">
           <div class="ws-header-summary">
             <div>
-              <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Tableau de Bord Établissement</h3>
-              <p style="font-size: 0.9rem; color: var(--gris-500); display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-                <span id="wsSummaryPlan" class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.3); font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 6px;">Formule Active</span>
-                <span>Année Académique 2026-2027 • Mois en cours : <strong>Octobre 2026</strong></span>
+              <h3 class="ws-overview-title">Tableau de Bord Établissement</h3>
+              <p class="ws-overview-subtitle">
+                <span id="wsSummaryPlan" class="badge-tag ws-plan-tag">Formule Active</span>
+                <span>Année Académique 2026-2027 • Mois en cours : <strong style="color: #FFFFFF;">Octobre 2026</strong></span>
               </p>
             </div>
-            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-              <button class="btn btn-gold" onclick="openShareAccessLinksModal()" style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.88rem; padding: 0.6rem 1.15rem; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);" title="Partager les accès et clés par WhatsApp / SMS">
-                <span>🔗</span> Envoyer Liens d'Accès (Oustaz / Parents / Élèves)
+            <div class="ws-header-actions-group">
+              <button class="btn ws-btn-action-collect" onclick="openWsWavePayment()" title="Encaisser les mensualités et scolarités">
+                💳 Encaisser (Wave, OM, Espèces)
               </button>
-              <button class="btn btn-outline" onclick="switchWsTab('wsPayConfig', document.getElementById('wsNavPayConfig'))" style="border-color: #00D2B4; color: #00D2B4; font-weight: 700; font-size: 0.85rem; padding: 0.6rem 1rem;">
+              <button class="btn ws-btn-action-share" onclick="openShareAccessLinksModal()" title="Partager les accès et clés par WhatsApp / SMS">
+                <span>🔗</span> Liens d'Accès (Oustaz / Parents / Élèves)
+              </button>
+              <button class="btn ws-btn-action-accounts" onclick="switchWsTab('wsPayConfig', document.getElementById('wsNavPayConfig'))" title="Configurer les comptes de réception Wave / OM">
                 ⚙️ Mes Comptes Wave &amp; OM
-              </button>
-              <button class="btn btn-primary" onclick="openWsWavePayment()" style="background: linear-gradient(135deg, #10B981, #00D2B4); border: none; font-weight: 700;">
-                💳 Encaisser (Wave, OM, Espèces, Chèque)
               </button>
             </div>
           </div>
@@ -1310,62 +1310,62 @@
               <div class="ws-annual-vip-icon">👑</div>
               <div style="flex: 1;">
                 <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
-                  <h4 style="font-size: 1.05rem; font-weight: 800; color: #FFE082; margin: 0;">
+                  <h4 style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF; margin: 0;">
                     Option Annuelle Sérénité Active (350 000 FCFA/an • 2 mois offerts)
                   </h4>
-                  <span class="badge-tag" style="background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4);">Tous Modules Daara Illimités</span>
+                  <span class="badge-tag ws-plan-tag">Tous Modules Daara Illimités</span>
                 </div>
                 <p style="font-size: 0.85rem; color: var(--gris-300); margin: 0; line-height: 1.45;">
                   Dotation matérielle : <strong>Kit Imprimante PVC &amp; 200 Badges Talibés Offert</strong> • <strong>Accompagnement sur site inclus</strong>.
                 </p>
               </div>
               <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-                <button type="button" class="btn btn-gold" onclick="switchWsTab('wsBadges', document.getElementById('wsNavBadges'))" style="padding: 0.55rem 1rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+                <button type="button" class="btn ws-btn-action-collect" onclick="switchWsTab('wsBadges', document.getElementById('wsNavBadges'))" style="padding: 0.55rem 1rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
                   <span>🪪</span> Badges Talibés
                 </button>
-                <button type="button" class="btn btn-outline" onclick="switchWsTab('wsAudit', document.getElementById('wsNavAudit'))" style="padding: 0.55rem 1rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+                <button type="button" class="btn ws-btn-action-accounts" onclick="switchWsTab('wsAudit', document.getElementById('wsNavAudit'))" style="padding: 0.55rem 1rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
                   <span>🤝</span> Accompagnement Site
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Grille de KPIs adaptée -->
+          <!-- Grille de KPIs adaptée 2 Couleurs (Midnight Slate + Turquoise Mint) -->
           <div class="ws-kpi-grid">
             <div class="ws-kpi-card">
               <div class="kpi-label">Effectif Actuel</div>
               <div class="kpi-val" id="wsKpiStudents">42</div>
-              <div style="font-size: 0.75rem; color: var(--turquoise-400); margin-top: 0.3rem;" id="wsKpiQuota">Illimité dans cette formule</div>
+              <div class="kpi-sub" id="wsKpiQuota">Illimité dans cette formule</div>
             </div>
-            <div class="ws-kpi-card gold">
+            <div class="ws-kpi-card">
               <div class="kpi-label">Recouvrement du Mois</div>
-              <div class="kpi-val" style="color: #FFE082;" id="wsKpiRecoveryRate">100%</div>
-              <div style="font-size: 0.75rem; color: var(--gris-300); margin-top: 0.3rem;" id="wsKpiRecoveryAmount">0 FCFA encaissé</div>
+              <div class="kpi-val" id="wsKpiRecoveryRate">100%</div>
+              <div class="kpi-sub" id="wsKpiRecoveryAmount">0 FCFA encaissé</div>
             </div>
             <div class="ws-kpi-card" id="wsKpiCardCustom1">
               <div class="kpi-label" id="wsKpiLabelCustom1">Hizb Moyen Mémorisé</div>
               <div class="kpi-val" id="wsKpiValCustom1">--</div>
-              <div style="font-size: 0.75rem; color: var(--turquoise-400); margin-top: 0.3rem;" id="wsKpiSubCustom1">Progression Coranique</div>
+              <div class="kpi-sub" id="wsKpiSubCustom1">Progression Coranique</div>
             </div>
             <div class="ws-kpi-card" id="wsKpiCardCustom2">
               <div class="kpi-label" id="wsKpiLabelCustom2">Internat (Lits Occupés)</div>
               <div class="kpi-val" id="wsKpiValCustom2">0 Lit</div>
-              <div style="font-size: 0.75rem; color: var(--success); margin-top: 0.3rem;" id="wsKpiSubCustom2">Gestion des Chambres</div>
+              <div class="kpi-sub" id="wsKpiSubCustom2">Gestion des Chambres</div>
             </div>
           </div>
 
           <!-- Aperçu rapide des élèves / talibés -->
-          <div class="portal-card">
+          <div class="portal-card ws-portal-card">
             <div class="portal-card-header">
               <div class="card-title-group">
-                <div style="font-size: 1.4rem;">📋</div>
-                <h3 id="wsTableTitle">Dernières Activités &amp; Apprenants Inscrits</h3>
+                <div style="font-size: 1.3rem;">📋</div>
+                <h3 id="wsTableTitle" style="color: #FFFFFF; font-weight: 700;">Dernières Activités &amp; Apprenants Inscrits</h3>
               </div>
-              <div style="display: flex; gap: 0.35rem;">
-                <button class="btn btn-gold" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="openModalNewStudent()">
+              <div style="display: flex; gap: 0.45rem;">
+                <button class="btn ws-btn-table-add" onclick="openModalNewStudent()">
                   + Inscrire
                 </button>
-                <button class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="openModalImportCsv()">
+                <button class="btn ws-btn-table-import" onclick="openModalImportCsv()">
                   📥 Importer
                 </button>
               </div>

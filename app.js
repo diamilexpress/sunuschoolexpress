@@ -55,7 +55,7 @@ function toggleTheme() {
 // --- 1. DICTIONNAIRE BILINGUE (FRANÇAIS / WOLOF) ---
 const translations = {
   fr: {
-    brand_subtitle: "Plateforme SaaS Écoles & Daaras Modernes 🇸🇳",
+    brand_subtitle: "Écoles Privées, Instituts Pro & Daaras Modernes 🇸🇳",
     nav_presentation: "Présentation",
     nav_modules: "Fonctionnalités &amp; Démo",
     nav_pricing: "Tarifs",

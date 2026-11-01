@@ -1,7 +1,7 @@
 {
-  "name": "SunuSchoolExpress - Gestion Établissements & Daaras",
+  "name": "SunuSchoolExpress - Écoles Privées, Instituts Pro & Daaras",
   "short_name": "SunuSchool",
-  "description": "Plateforme SaaS Éducative et Daaras Modernes : gestion scolaire, suivi coranique Hizb, caisse SYSCOHADA et emplois du temps 100% hors-ligne.",
+  "description": "Plateforme SaaS Éducative, Instituts de Formation Pro et Daaras Modernes : gestion scolaire, suivi coranique Hizb, caisse SYSCOHADA et emplois du temps 100% hors-ligne.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
