@@ -3,16 +3,16 @@
  * Cache-First Strategy pour fonctionnement 100% autonome sans Internet
  */
 
-const CACHE_NAME = 'sunuschool-pwa-v4.3.1';
+const CACHE_NAME = 'sunuschool-pwa-v4.3.2';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './admin.html',
   './dashboard.css',
-  './styles.css?v=4.3.1',
+  './styles.css?v=4.3.2',
   './supabase-client.js?v=4.3.0',
-  './app.js?v=4.3.0',
+  './app.js?v=4.3.2',
   './admin.js?v=4.3.0',
   './manifest.json',
   './assets/icons/favicon.svg',

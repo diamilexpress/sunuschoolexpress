@@ -1184,7 +1184,7 @@ const demoVideosData = {
       {
         id: 'daara_quran',
         time: 0,
-        icon: '📖',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
         title: 'Suivi Coranique & Tajwîd (Hizb 1 à 60)',
         desc: 'Validation des Hizbs, notation du Tajwîd et alertes parents.',
         durationStr: '00:12',
@@ -5840,14 +5840,7 @@ function activateDedicatedWorkspace(est) {
   const rawPlan = est.plan || (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : (isInstitut ? 'Institut Pro (75 000 FCFA/mois)' : 'Formule Pro'));
   const displayPlan = rawPlan.toLowerCase().startsWith('formule') || rawPlan.toLowerCase().startsWith('pack') || rawPlan.toLowerCase().startsWith('option') || rawPlan.toLowerCase().startsWith('institut') ? rawPlan : `Formule ${rawPlan}`;
 
-  let planIcon = '⭐';
-  if (isDaara) {
-    planIcon = planKey === 'daara_annual' ? '👑' : (planKey === 'daara_promo' ? '🏷️' : '🕌');
-  } else if (isInstitut) {
-    planIcon = '🎓';
-  } else {
-    planIcon = (planKey === 'premium' || planKey === 'enterprise') ? '👑' : (planKey === 'pro' ? '⚡' : '🌱');
-  }
+  const svgBadgePlan = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
 
   if (planBadgeEl) {
     planBadgeEl.className = 'ws-plan-pill';
@@ -5855,19 +5848,19 @@ function activateDedicatedWorkspace(est) {
 
     if (isInstitut) {
       planBadgeEl.classList.add('plan-pro');
-      planBadgeEl.style.background = 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(29, 78, 216, 0.25))';
-      planBadgeEl.style.borderColor = '#3B82F6';
-      planBadgeEl.style.color = '#60A5FA';
-      planBadgeEl.innerHTML = `${planIcon} ${displayPlan}`;
+      planBadgeEl.style.background = 'rgba(0, 210, 180, 0.12)';
+      planBadgeEl.style.borderColor = '#00D2B4';
+      planBadgeEl.style.color = '#00D2B4';
+      planBadgeEl.innerHTML = `${svgBadgePlan}<span>${displayPlan}</span>`;
     } else if (planKey === 'starter' || planKey === 'daara_promo' || planKey === 'daara_standard') {
       planBadgeEl.classList.add('plan-starter');
-      planBadgeEl.innerHTML = `${planIcon} ${displayPlan}`;
+      planBadgeEl.innerHTML = `${svgBadgePlan}<span>${displayPlan}</span>`;
     } else if (planKey === 'pro') {
       planBadgeEl.classList.add('plan-pro');
-      planBadgeEl.innerHTML = `${planIcon} ${displayPlan}`;
+      planBadgeEl.innerHTML = `${svgBadgePlan}<span>${displayPlan}</span>`;
     } else {
       planBadgeEl.classList.add('plan-premium');
-      planBadgeEl.innerHTML = `${planIcon} ${displayPlan}`;
+      planBadgeEl.innerHTML = `${svgBadgePlan}<span>${displayPlan}</span>`;
     }
   }
 
@@ -5875,16 +5868,16 @@ function activateDedicatedWorkspace(est) {
   const topPlanChipText = document.getElementById('wsTopPlanChipText');
   const topPlanChipIcon = document.getElementById('wsTopPlanChipIcon');
   if (topPlanChipText) {
-    topPlanChipText.textContent = est.requestedPlan ? `${displayPlan} (⏳ ${est.requestedPlan} en attente HQ)` : displayPlan;
-    if (topPlanChipIcon) topPlanChipIcon.textContent = planIcon;
+    topPlanChipText.textContent = est.requestedPlan ? `${displayPlan} (${est.requestedPlan} en attente)` : displayPlan;
+    if (topPlanChipIcon) topPlanChipIcon.innerHTML = svgBadgePlan;
   }
 
   // 2. Badge dans la sidebar Direction
   const sidebarPlanText = document.getElementById('wsSidebarPlanText');
   const sidebarPlanIcon = document.getElementById('wsSidebarPlanIcon');
   if (sidebarPlanText) {
-    sidebarPlanText.textContent = est.requestedPlan ? `${displayPlan} (⏳ En attente)` : displayPlan;
-    if (sidebarPlanIcon) sidebarPlanIcon.textContent = planIcon;
+    sidebarPlanText.textContent = est.requestedPlan ? `${displayPlan} (En attente)` : displayPlan;
+    if (sidebarPlanIcon) sidebarPlanIcon.innerHTML = svgBadgePlan;
   }
 
   document.getElementById('wsSchoolCode').textContent = est.code || 'SSE-SN-1786';
@@ -5932,21 +5925,21 @@ function activateDedicatedWorkspace(est) {
   if (topPlanSelector) {
     if (isDaara) {
       topPlanSelector.innerHTML = `
-        <option value="daara_promo">🏷️ Pack Internat Promo Daara (20 000 FCFA/mois)</option>
-        <option value="daara_standard">⭐ Standard Daara (35 000 FCFA/mois)</option>
-        <option value="daara_annual">👑 Option Annuelle Sérénité Daara (350 000 FCFA/an)</option>
+        <option value="daara_promo">Pack Internat Promo Daara (20 000 FCFA/mois)</option>
+        <option value="daara_standard">Standard Daara (35 000 FCFA/mois)</option>
+        <option value="daara_annual">Option Annuelle Sérénité Daara (350 000 FCFA/an)</option>
       `;
     } else if (isInstitut) {
       topPlanSelector.innerHTML = `
-        <option value="institut_starter">💼 Institut Starter (45 000 FCFA/mois)</option>
-        <option value="institut_pro">🎓 Institut Pro (75 000 FCFA/mois)</option>
-        <option value="grand_institut">🏛️ Grande École / Multi-Campus (150 000 FCFA/mois)</option>
+        <option value="institut_starter">Institut Starter (45 000 FCFA/mois)</option>
+        <option value="institut_pro">Institut Pro (75 000 FCFA/mois)</option>
+        <option value="grand_institut">Grande École / Multi-Campus (150 000 FCFA/mois)</option>
       `;
     } else {
       topPlanSelector.innerHTML = `
-        <option value="starter">🌱 Formule Starter École (20 000 FCFA/mois)</option>
-        <option value="pro">⚡ Formule Pro École (55 000 FCFA/mois)</option>
-        <option value="premium">👑 Formule Premium École (85 000 FCFA/mois)</option>
+        <option value="starter">Formule Starter École (20 000 FCFA/mois)</option>
+        <option value="pro">Formule Pro École (55 000 FCFA/mois)</option>
+        <option value="premium">Formule Premium École (85 000 FCFA/mois)</option>
       `;
     }
     topPlanSelector.value = planKey;
@@ -5965,13 +5958,18 @@ function activateDedicatedWorkspace(est) {
   const navBtn = document.getElementById('navWorkspaceBtn');
   const mobNavBtn = document.getElementById('mobNavWorkspaceBtn');
   const schoolNameDisp = est.name || 'Établissement';
+  const schoolNavSvg = isDaara 
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M12 2v4M12 6a4 4 0 0 0-4 4v11h8V10a4 4 0 0 0-4-4z"/><path d="M4 21v-7a2 2 0 0 1 2-2h1"/><path d="M20 21v-7a2 2 0 0 0-2-2h-1"/></svg>'
+    : (isInstitut
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M9 14h1"/><path d="M9 18h1"/><path d="M14 10h1"/><path d="M14 14h1"/><path d="M14 18h1"/></svg>');
   if (navBtn) {
-    navBtn.innerHTML = `<span>${isDaara ? '🕌' : '🏫'}</span> <span>${schoolNameDisp}</span>`;
+    navBtn.innerHTML = `<span>${schoolNavSvg}</span> <span>${schoolNameDisp}</span>`;
     navBtn.title = `Accéder au tableau de bord de ${schoolNameDisp}`;
     navBtn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); openWorkspaceDirect(); };
   }
   if (mobNavBtn) {
-    mobNavBtn.innerHTML = `<span>${isDaara ? '🕌' : '🏫'}</span> <span>${schoolNameDisp}</span>`;
+    mobNavBtn.innerHTML = `<span>${schoolNavSvg}</span> <span>${schoolNameDisp}</span>`;
     mobNavBtn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); closeMobileMenu(); openWorkspaceDirect(); };
   }
 
@@ -6032,7 +6030,7 @@ function activateDedicatedWorkspace(est) {
   const annualVipBanner = document.getElementById('wsAnnualSereniteBanner');
 
   if (isDaara) {
-    iconEl.textContent = '🕌';
+    if (iconEl) iconEl.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 6a4 4 0 0 0-4 4v11h8V10a4 4 0 0 0-4-4z"/><path d="M4 21v-7a2 2 0 0 1 2-2h1"/><path d="M20 21v-7a2 2 0 0 0-2-2h-1"/></svg>';
     if (navQuran) navQuran.style.display = 'flex';
     if (navDorm) navDorm.style.display = 'flex';
     if (navGrades) navGrades.style.display = 'none';
@@ -6049,10 +6047,10 @@ function activateDedicatedWorkspace(est) {
     if (mobGrades) mobGrades.style.display = 'none';
 
     // Titres adaptés aux Daaras
-    if (navLibText) navLibText.textContent = '📚 Bibliothèque Islamique & Tajwîd Numérique';
-    if (mobNavLibText) mobNavLibText.textContent = '📚 Biblio Islamique';
-    if (navBadgesText) navBadgesText.textContent = '🪪 Cartes & Badges Talibés';
-    if (navAuditText) navAuditText.textContent = '🤝 Accompagnement sur Site';
+    if (navLibText) navLibText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Bibliothèque Islamique &amp; Tajwîd Numérique';
+    if (mobNavLibText) mobNavLibText.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Biblio Islamique';
+    if (navBadgesText) navBadgesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="17" y2="8"/><line x1="15" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>Cartes &amp; Badges Talibés';
+    if (navAuditText) navAuditText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Accompagnement sur Site';
 
     // WhatsApp toujours inclus dans les formules Daara
     if (navWhatsApp) navWhatsApp.classList.remove('locked');
@@ -6156,7 +6154,7 @@ function activateDedicatedWorkspace(est) {
     // =========================================================================
     // MODE INSTITUT PRO / FORMATION PROFESSIONNELLE & BTS
     // =========================================================================
-    iconEl.textContent = '🎓';
+    if (iconEl) iconEl.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>';
     const roleEl = document.getElementById('wsRoleCategoryLabel');
     if (roleEl) roleEl.textContent = 'Direction des Études (Institut / BTS)';
 
@@ -6181,22 +6179,22 @@ function activateDedicatedWorkspace(est) {
     // 2. Afficher & Activer les 8 Fonctionnalités Officielles d'Institut Pro
     // 8. Tableaux de bord avancés
     const navOverviewText = document.getElementById('wsNavOverviewText');
-    if (navOverviewText) navOverviewText.textContent = '📈 Tableaux de bord avancés';
+    if (navOverviewText) navOverviewText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Tableaux de bord avancés';
 
     // 1. Étudiants et filières illimités
     const navStudents = document.getElementById('wsNavStudents');
     if (navStudents) navStudents.style.display = 'flex';
     const navStudentsText = document.getElementById('wsNavStudentsText');
-    if (navStudentsText) navStudentsText.textContent = '🎓 Étudiants & Promotions';
+    if (navStudentsText) navStudentsText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Étudiants &amp; Promotions';
     const navClasses = document.getElementById('wsNavClasses');
     if (navClasses) navClasses.style.display = 'flex';
     const navClassesText = document.getElementById('wsNavClassesText');
-    if (navClassesText) navClassesText.textContent = '🏛️ Filières & Promotions';
+    if (navClassesText) navClassesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Filières &amp; Promotions';
     const mobClasses = document.getElementById('wsMobNavClasses');
-    if (mobClasses) mobClasses.textContent = '🎓 Filières';
+    if (mobClasses) mobClasses.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Filières';
 
     const wsClassesIcon = document.getElementById('wsClassesIcon');
-    if (wsClassesIcon) wsClassesIcon.textContent = '🎓';
+    if (wsClassesIcon) wsClassesIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>';
     const wsClassesTitle = document.getElementById('wsClassesTitle');
     if (wsClassesTitle) wsClassesTitle.textContent = 'Gestion des Filières & Promotions';
     const wsClassesSubtitle = document.getElementById('wsClassesSubtitle');
@@ -6210,7 +6208,7 @@ function activateDedicatedWorkspace(est) {
     const navStages = document.getElementById('wsNavStages');
     if (navStages) navStages.style.display = 'flex';
     const navStagesText = document.getElementById('wsNavStagesText');
-    if (navStagesText) navStagesText.textContent = '🏢 Gestion des stages et conventions';
+    if (navStagesText) navStagesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Gestion des stages et conventions';
     const mobStages = document.getElementById('wsMobNavStages');
     if (mobStages) mobStages.style.display = 'inline-flex';
 
@@ -6221,7 +6219,7 @@ function activateDedicatedWorkspace(est) {
     }
     if (lockAccounting) lockAccounting.style.display = 'none';
     const navAccountingText = document.getElementById('wsNavAccountingText');
-    if (navAccountingText) navAccountingText.textContent = '📊 Comptabilité SYSCOHADA';
+    if (navAccountingText) navAccountingText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Comptabilité SYSCOHADA';
     if (mobAccounting) {
       mobAccounting.style.display = 'inline-flex';
       mobAccounting.classList.remove('locked');
@@ -6232,11 +6230,11 @@ function activateDedicatedWorkspace(est) {
     const navFinance = document.getElementById('wsNavFinance');
     if (navFinance) navFinance.style.display = 'flex';
     const navFinanceText = document.getElementById('wsNavFinanceText');
-    if (navFinanceText) navFinanceText.textContent = '💳 Scolarités & Caisse Wave';
+    if (navFinanceText) navFinanceText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Scolarités &amp; Caisse Wave';
 
     // 4. Gestion des emplois du temps
     if (navTimetable) navTimetable.style.display = 'flex';
-    if (navTimetableText) navTimetableText.textContent = '🗓️ Gestion des emplois du temps';
+    if (navTimetableText) navTimetableText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Gestion des emplois du temps';
     if (mobTimetable) mobTimetable.style.display = 'inline-flex';
 
     // 5. Gestion des formateurs et vacations
@@ -6245,27 +6243,27 @@ function activateDedicatedWorkspace(est) {
       navHR.classList.remove('locked');
     }
     if (lockHR) lockHR.style.display = 'none';
-    if (navHRText) navHRText.textContent = '👨‍🏫 Gestion des formateurs et vacations';
+    if (navHRText) navHRText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>Gestion des formateurs et vacations';
     if (mobHR) {
       mobHR.style.display = 'inline-flex';
       mobHR.classList.remove('locked');
     }
     const mobHRText = document.getElementById('wsMobNavHRText');
-    if (mobHRText) mobHRText.textContent = '👨‍🏫 Formateurs';
+    if (mobHRText) mobHRText.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Formateurs';
     if (mobLockHR) mobLockHR.style.display = 'none';
 
     // 6. Génération des certificats et attestations
     const navCertificates = document.getElementById('wsNavCertificates');
     if (navCertificates) navCertificates.style.display = 'flex';
     const navCertificatesText = document.getElementById('wsNavCertificatesText');
-    if (navCertificatesText) navCertificatesText.textContent = '📜 Génération des certificats et attestations';
+    if (navCertificatesText) navCertificatesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>Génération des certificats et attestations';
     const mobCertificates = document.getElementById('wsMobNavCertificates');
     if (mobCertificates) mobCertificates.style.display = 'inline-flex';
 
     // Relevés Semestriels LMD
     if (navGrades) navGrades.style.display = 'flex';
     const navGradesText = document.getElementById('wsNavGradesText');
-    if (navGradesText) navGradesText.textContent = '📑 Relevés Semestriels LMD';
+    if (navGradesText) navGradesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Relevés Semestriels LMD';
     if (mobGrades) mobGrades.style.display = 'inline-flex';
 
     // 7. Alertes WhatsApp automatiques
@@ -6275,7 +6273,7 @@ function activateDedicatedWorkspace(est) {
     }
     if (lockWhatsApp) lockWhatsApp.style.display = 'none';
     const navWhatsAppText = document.getElementById('wsNavWhatsAppText');
-    if (navWhatsAppText) navWhatsAppText.textContent = '💬 Alertes WhatsApp automatiques';
+    if (navWhatsAppText) navWhatsAppText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Alertes WhatsApp automatiques';
     if (mobWhatsApp) {
       mobWhatsApp.style.display = 'inline-flex';
       mobWhatsApp.classList.remove('locked');
@@ -6296,7 +6294,7 @@ function activateDedicatedWorkspace(est) {
 
   } else {
     // ÉCOLES ORDINAIRES
-    iconEl.textContent = '🏫';
+    if (iconEl) iconEl.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M9 14h1"/><path d="M9 18h1"/><path d="M14 10h1"/><path d="M14 14h1"/><path d="M14 18h1"/></svg>';
     if (navQuran) navQuran.style.display = 'none';
     if (navDorm) navDorm.style.display = 'none';
     if (navGrades) navGrades.style.display = 'flex';
@@ -6313,10 +6311,10 @@ function activateDedicatedWorkspace(est) {
     if (mobGrades) mobGrades.style.display = 'inline-flex';
 
     // Titres adaptés aux Écoles
-    if (navLibText) navLibText.textContent = '📚 Bibliothèque Numérique';
-    if (mobNavLibText) mobNavLibText.textContent = '📚 Biblio';
-    if (navBadgesText) navBadgesText.textContent = '🪪 Cartes Scolaires & Badges';
-    if (navAuditText) navAuditText.textContent = '🤝 Accompagnement sur Site';
+    if (navLibText) navLibText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Bibliothèque Numérique';
+    if (mobNavLibText) mobNavLibText.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Biblio';
+    if (navBadgesText) navBadgesText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="17" y2="8"/><line x1="15" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>Cartes Scolaires &amp; Badges';
+    if (navAuditText) navAuditText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Accompagnement sur Site';
     if (annualVipBanner) annualVipBanner.style.display = 'none';
 
     // KPIs École (Calculs dynamiques réels)
@@ -8337,15 +8335,15 @@ function renderWsData(isDaara) {
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
         <td colspan="8" style="text-align: center; padding: 2.8rem 1rem; color: var(--gris-400);">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🕌</div>
+          <div style="margin-bottom: 0.5rem;"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.5 2-3 3.5-3 5.5a3 3 0 0 0 6 0C15 6.5 13.5 5 12 3z"/><path d="M4 21V10l8-4 8 4v11"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg></div>
           <div style="font-weight: 700; font-size: 1.05rem; color: #FFF; margin-bottom: 0.3rem;">Aucun talibé inscrit pour le moment</div>
           <div style="font-size: 0.85rem; color: var(--gris-400); margin-bottom: 1.2rem;">Votre effectif actif est actuellement vierge (0 talibé). Cliquez ci-dessous pour inscrire votre premier talibé ou importer votre liste.</div>
           <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-gold" onclick="openModalNewStudent('TALIBE')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem;">
-              <span>➕</span> <span>Inscrire un Talibé</span>
+            <button class="btn btn-gold" onclick="openModalNewStudent('TALIBE')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Inscrire un Talibé</span>
             </button>
-            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400);">
-              <span>📥</span> <span>Importer CSV / Excel</span>
+            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400); display: inline-flex; align-items: center; gap: 0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>Importer CSV / Excel</span>
             </button>
           </div>
         </td>
@@ -8353,7 +8351,7 @@ function renderWsData(isDaara) {
       fullBody.appendChild(emptyRow);
 
       const emptyShort = document.createElement('tr');
-      emptyShort.innerHTML = `<td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun talibé enregistré. Cliquez sur « ➕ Inscrire un Talibé » pour démarrer.</td>`;
+      emptyShort.innerHTML = `<td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun talibé enregistré. Cliquez sur « Inscrire un Talibé » pour démarrer.</td>`;
       tbody.appendChild(emptyShort);
 
       if (quranBody) {
@@ -8373,16 +8371,16 @@ function renderWsData(isDaara) {
           <td><strong class="text-gold">Hizb ${t.hizb}</strong> (${t.sourate || 'Sourate'})</td>
           <td>
             <button class="badge-tag" style="background: rgba(0, 210, 180, 0.12); color: #00D2B4; border: 1px solid rgba(0, 210, 180, 0.28); font-weight: 700; font-size: 0.76rem; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s ease;" onclick="openChangeRoomModal('${t.id}')" title="Cliquer pour changer de chambre ou de lit">
-              🛏️ ${chDisplay}${dormDisplay}${litDisplay} <span style="font-size: 0.7rem; opacity: 0.75;">✏️</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg> ${chDisplay}${dormDisplay}${litDisplay}
             </button>
           </td>
           <td><span class="badge-tag badge-excellent">${t.mensualiteStatut || 'PAYE'}</span></td>
           <td>
             <div style="display: flex; gap: 0.35rem; align-items: center;">
-              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(59, 130, 246, 0.4); color: #60A5FA;" onclick="openStudentPortalModal('${t.matricule || t.id}')" title="Consulter l'Espace Élève / Talibé">🎓 Espace</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="openEvaluationModal('${t.id}')">✏️ Noter</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; border-color: rgba(0, 210, 180, 0.4); color: var(--turquoise-400);" onclick="openChangeRoomModal('${t.id}')" title="Changer de chambre / dortoir">🛏️</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" onclick="deleteStudent('${t.id}')" title="Supprimer définitivement ce talibé">🗑️</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(0, 210, 180, 0.4); color: #00D2B4; display:inline-flex; align-items:center; gap:0.3rem;" onclick="openStudentPortalModal('${t.matricule || t.id}')" title="Consulter l'Espace Élève / Talibé"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Espace</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; display:inline-flex; align-items:center; gap:0.3rem;" onclick="openEvaluationModal('${t.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Noter</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; border-color: rgba(0, 210, 180, 0.4); color: var(--turquoise-400); display:inline-flex; align-items:center;" onclick="openChangeRoomModal('${t.id}')" title="Changer de chambre / dortoir"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg></button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display:inline-flex; align-items:center;" onclick="deleteStudent('${t.id}')" title="Supprimer définitivement ce talibé"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </td>
         `;
@@ -8396,7 +8394,7 @@ function renderWsData(isDaara) {
           <td><span class="badge-tag" style="background: rgba(45, 212, 191, 0.15); color: #2DD4BF; font-weight: 700;">${t.classe || 'Niveau ' + Math.ceil((t.hizb || 1) / 10) + ' (Hifz)'}</span></td>
           <td>
             <button class="badge-tag" style="background: rgba(0, 210, 180, 0.12); color: #00D2B4; border: 1px solid rgba(0, 210, 180, 0.28); font-weight: 600; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;" onclick="openChangeRoomModal('${t.id}')" title="Cliquer pour changer de chambre ou de lit">
-              🛏️ ${chDisplay}${litDisplay} <span style="font-size: 0.68rem; opacity: 0.75;">✏️</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg> ${chDisplay}${litDisplay}
             </button>
           </td>
           <td>${t.dateInscription || new Date().toLocaleDateString('fr-FR')}</td>
@@ -8404,7 +8402,7 @@ function renderWsData(isDaara) {
           <td><span class="badge-tag badge-excellent">INSCRIT</span></td>
           <td style="text-align: center;">
             <button class="btn btn-outline" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.12)'; this.style.borderColor='#EF4444';" onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(239,68,68,0.4)';" onclick="deleteStudent('${t.id}')" title="Supprimer définitivement ce talibé">
-              <span>🗑️</span> <span>Supprimer</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> <span>Supprimer</span>
             </button>
           </td>
         `;
@@ -8475,15 +8473,15 @@ function renderWsData(isDaara) {
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
         <td colspan="7" style="text-align: center; padding: 2.8rem 1rem; color: var(--gris-400);">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🎓</div>
+          <div style="margin-bottom: 0.5rem;"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
           <div style="font-weight: 700; font-size: 1.05rem; color: #FFF; margin-bottom: 0.3rem;">Aucun étudiant inscrit pour le moment</div>
           <div style="font-size: 0.85rem; color: var(--gris-400); margin-bottom: 1.2rem;">Votre effectif actif est actuellement vierge (0 étudiant). Cliquez ci-dessous pour inscrire votre premier étudiant ou importer votre liste.</div>
           <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="openModalNewStudent('ETUDIANT')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; background: linear-gradient(135deg, #3B82F6, #1D4ED8);">
-              <span>➕</span> <span>Inscrire un Étudiant</span>
+            <button class="btn ws-btn-action-collect" onclick="openModalNewStudent('ETUDIANT')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; display:inline-flex; align-items:center; gap:0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Inscrire un Étudiant</span>
             </button>
-            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400);">
-              <span>📥</span> <span>Importer CSV / Excel</span>
+            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400); display:inline-flex; align-items:center; gap:0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>Importer CSV / Excel</span>
             </button>
           </div>
         </td>
@@ -8491,7 +8489,7 @@ function renderWsData(isDaara) {
       fullBody.appendChild(emptyRow);
 
       const emptyShort = document.createElement('tr');
-      emptyShort.innerHTML = `<td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun étudiant enregistré. Cliquez sur « ➕ Inscrire un Étudiant » pour démarrer.</td>`;
+      emptyShort.innerHTML = `<td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun étudiant enregistré. Cliquez sur « Inscrire un Étudiant » pour démarrer.</td>`;
       tbody.appendChild(emptyShort);
 
       if (gradesBody) {
@@ -8508,9 +8506,9 @@ function renderWsData(isDaara) {
           <td><strong class="text-turquoise">${hasGrades ? e.moyenne + '/20' : '<span style="color: var(--gris-400); font-size: 0.8rem;">-- / 20</span>'}</strong> <span style="font-size: 0.75rem; color: var(--gris-400);">${(e.rang && e.rang !== '--') ? '(' + e.rang + ')' : '(En cours UE)'}</span></td>
           <td>
             <div style="display: flex; gap: 0.35rem; align-items: center;">
-              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(59, 130, 246, 0.4); color: #60A5FA;" onclick="openStudentPortalModal('${e.matricule || e.id}')" title="Consulter l'Espace Étudiant">🎓 Espace</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="previewBulletin('${e.id}')">📄 Relevé de Notes</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" onclick="deleteStudent('${e.id}')" title="Supprimer cet étudiant">🗑️</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(0, 210, 180, 0.4); color: #00D2B4; display:inline-flex; align-items:center; gap:0.3rem;" onclick="openStudentPortalModal('${e.matricule || e.id}')" title="Consulter l'Espace Étudiant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Espace</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; display:inline-flex; align-items:center; gap:0.3rem;" onclick="previewBulletin('${e.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Relevé de Notes</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display:inline-flex; align-items:center;" onclick="deleteStudent('${e.id}')" title="Supprimer cet étudiant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </td>
         `;
@@ -8520,13 +8518,13 @@ function renderWsData(isDaara) {
         trFull.innerHTML = `
           <td>${e.matricule}</td>
           <td><strong>${e.prenom} ${e.nom}</strong></td>
-          <td><span class="badge-tag" style="background: rgba(59, 130, 246, 0.15); color: #60A5FA; font-weight: 700;">${e.classe || 'BTS GL'}</span></td>
+          <td><span class="badge-tag" style="background: rgba(0, 210, 180, 0.15); color: #00D2B4; font-weight: 700;">${e.classe || 'BTS GL'}</span></td>
           <td>${e.dateInscription || new Date().toLocaleDateString('fr-FR')}</td>
           <td>${e.parentTel || '+221 77 000 11 22'}</td>
           <td><span class="badge-tag badge-excellent">INSCRIT</span></td>
           <td style="text-align: center;">
             <button class="btn btn-outline" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.12)'; this.style.borderColor='#EF4444';" onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(239,68,68,0.4)';" onclick="deleteStudent('${e.id}')" title="Supprimer définitivement cet étudiant">
-              <span>🗑️</span> <span>Supprimer</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> <span>Supprimer</span>
             </button>
           </td>
         `;
@@ -8540,8 +8538,8 @@ function renderWsData(isDaara) {
           <td><span class="badge-tag ${hasGrades ? 'badge-primary' : ''}" style="${!hasGrades ? 'background: rgba(255,255,255,0.06); color: var(--gris-400);' : ''}">${hasGrades ? e.rang : 'En cours'}</span></td>
           <td>
             <div style="display: flex; gap: 0.35rem; align-items: center;">
-              <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="previewBulletin('${e.id}')">Relevé PDF</button>
-              <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" onclick="deleteStudent('${e.id}')" title="Supprimer cet étudiant">🗑️</button>
+              <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; display:inline-flex; align-items:center; gap:0.3rem;" onclick="previewBulletin('${e.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Relevé PDF</button>
+              <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display:inline-flex; align-items:center;" onclick="deleteStudent('${e.id}')" title="Supprimer cet étudiant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </td>
         `;
@@ -8581,15 +8579,15 @@ function renderWsData(isDaara) {
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
         <td colspan="7" style="text-align: center; padding: 2.8rem 1rem; color: var(--gris-400);">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🏫</div>
+          <div style="margin-bottom: 0.5rem;"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1"/><path d="M9 14h1"/><path d="M9 18h1"/><path d="M14 10h1"/><path d="M14 14h1"/><path d="M14 18h1"/></svg></div>
           <div style="font-weight: 700; font-size: 1.05rem; color: #FFF; margin-bottom: 0.3rem;">Aucun apprenant inscrit pour le moment</div>
           <div style="font-size: 0.85rem; color: var(--gris-400); margin-bottom: 1.2rem;">Votre effectif actif est actuellement vierge (0 apprenant). Cliquez ci-dessous pour inscrire votre premier apprenant ou importer votre liste.</div>
           <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-gold" onclick="openModalNewStudent('SCOLAIRE')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem;">
-              <span>➕</span> <span>Inscrire un Apprenant</span>
+            <button class="btn ws-btn-action-collect" onclick="openModalNewStudent('SCOLAIRE')" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; display:inline-flex; align-items:center; gap:0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Inscrire un Apprenant</span>
             </button>
-            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400);">
-              <span>📥</span> <span>Importer CSV / Excel</span>
+            <button class="btn btn-outline" onclick="openModalImportCsv()" style="font-size: 0.85rem; padding: 0.5rem 1.1rem; border-color: var(--turquoise-500); color: var(--turquoise-400); display:inline-flex; align-items:center; gap:0.35rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>Importer CSV / Excel</span>
             </button>
           </div>
         </td>
@@ -8597,7 +8595,7 @@ function renderWsData(isDaara) {
       fullBody.appendChild(emptyRow);
 
       const emptyShort = document.createElement('tr');
-      emptyShort.innerHTML = `<td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun apprenant enregistré. Cliquez sur « ➕ Inscrire un Apprenant » pour démarrer.</td>`;
+      emptyShort.innerHTML = `<td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--gris-400);">Aucun apprenant enregistré. Cliquez sur « Inscrire un Apprenant » pour démarrer.</td>`;
       tbody.appendChild(emptyShort);
 
       if (gradesBody) {
@@ -8614,9 +8612,9 @@ function renderWsData(isDaara) {
           <td><strong class="text-turquoise">${hasGrades ? e.moyenne + '/20' : '<span style="color: var(--gris-400); font-size: 0.8rem;">-- / 20</span>'}</strong> <span style="font-size: 0.75rem; color: var(--gris-400);">${(e.rang && e.rang !== '--') ? '(' + e.rang + ')' : '(En attente)'}</span></td>
           <td>
             <div style="display: flex; gap: 0.35rem; align-items: center;">
-              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(59, 130, 246, 0.4); color: #60A5FA;" onclick="openStudentPortalModal('${e.matricule || e.id}')" title="Consulter l'Espace Apprenant">🎓 Espace</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="previewBulletin('${e.id}')">📄 Voir Bulletin</button>
-              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" onclick="deleteStudent('${e.id}')" title="Supprimer cet apprenant">🗑️</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.55rem; font-size: 0.75rem; border-color: rgba(0, 210, 180, 0.4); color: #00D2B4; display:inline-flex; align-items:center; gap:0.3rem;" onclick="openStudentPortalModal('${e.matricule || e.id}')" title="Consulter l'Espace Apprenant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Espace</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; display:inline-flex; align-items:center; gap:0.3rem;" onclick="previewBulletin('${e.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Voir Bulletin</button>
+              <button class="btn btn-outline" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display:inline-flex; align-items:center;" onclick="deleteStudent('${e.id}')" title="Supprimer cet apprenant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </td>
         `;
@@ -8626,13 +8624,13 @@ function renderWsData(isDaara) {
         trFull.innerHTML = `
           <td>${e.matricule}</td>
           <td><strong>${e.prenom} ${e.nom}</strong></td>
-          <td><span class="badge-tag" style="background: rgba(212, 175, 55, 0.15); color: #D4AF37; font-weight: 700;">${e.classe || 'CM2 A'}</span></td>
+          <td><span class="badge-tag" style="background: rgba(0, 210, 180, 0.15); color: #00D2B4; font-weight: 700;">${e.classe || 'CM2 A'}</span></td>
           <td>${e.dateInscription || new Date().toLocaleDateString('fr-FR')}</td>
           <td>${e.parentTel || '+221 77 000 11 22'}</td>
           <td><span class="badge-tag badge-excellent">INSCRIT</span></td>
           <td style="text-align: center;">
             <button class="btn btn-outline" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.12)'; this.style.borderColor='#EF4444';" onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(239,68,68,0.4)';" onclick="deleteStudent('${e.id}')" title="Supprimer définitivement cet apprenant">
-              <span>🗑️</span> <span>Supprimer</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> <span>Supprimer</span>
             </button>
           </td>
         `;
@@ -8643,11 +8641,11 @@ function renderWsData(isDaara) {
           <td><strong>${e.prenom} ${e.nom}</strong></td>
           <td>${e.classe || 'CM2 A'}</td>
           <td><strong class="text-turquoise">${hasGrades ? e.moyenne + ' / 20' : '<span style="color: var(--gris-400); font-size: 0.8rem;">-- / 20</span>'}</strong></td>
-          <td><span class="badge-tag ${hasGrades ? 'badge-gold' : ''}" style="${!hasGrades ? 'background: rgba(255,255,255,0.06); color: var(--gris-400);' : ''}">${hasGrades ? e.rang : 'En attente'}</span></td>
+          <td><span class="badge-tag ${hasGrades ? 'badge-primary' : ''}" style="${!hasGrades ? 'background: rgba(255,255,255,0.06); color: var(--gris-400);' : ''}">${hasGrades ? e.rang : 'En attente'}</span></td>
           <td>
             <div style="display: flex; gap: 0.35rem; align-items: center;">
-              <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="previewBulletin('${e.id}')">Imprimer</button>
-              <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" onclick="deleteStudent('${e.id}')" title="Supprimer cet apprenant">🗑️</button>
+              <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; display:inline-flex; align-items:center; gap:0.3rem;" onclick="previewBulletin('${e.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button>
+              <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #EF4444; border-color: rgba(239, 68, 68, 0.4); display:inline-flex; align-items:center;" onclick="deleteStudent('${e.id}')" title="Supprimer cet apprenant"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
           </td>
         `;
@@ -8664,11 +8662,11 @@ function renderWsData(isDaara) {
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
         <td colspan="7" style="text-align: center; padding: 2.6rem 1rem; color: var(--gris-400);">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">💳</div>
+          <div style="margin-bottom: 0.5rem;"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
           <div style="font-weight: 700; font-size: 1.05rem; color: #FFF; margin-bottom: 0.3rem;">Aucun encaissement dans la caisse</div>
           <div style="font-size: 0.85rem; color: var(--gris-400); margin-bottom: 1.2rem;">Votre caisse Wave, Orange Money et Espèces est actuellement à <strong>0 FCFA</strong>. Aucune transaction fictive n'est injectée pour préserver l'exactitude de votre comptabilité.</div>
-          <button class="btn btn-primary" onclick="openWsWavePayment()" style="background: linear-gradient(135deg, #10B981, #00D2B4); border: none; font-weight: 700; font-size: 0.85rem; padding: 0.55rem 1.2rem;">
-            💳 + Encaisser un Paiement (Wave, OM, Espèces)
+          <button class="btn btn-primary" onclick="openWsWavePayment()" style="background: #00D2B4; color: #060D17; border: none; font-weight: 700; font-size: 0.85rem; padding: 0.55rem 1.2rem; display:inline-flex; align-items:center; gap:0.4rem; margin: 0 auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> + Encaisser un Paiement (Wave, OM, Espèces)
           </button>
         </td>
       `;
@@ -8684,9 +8682,9 @@ function renderWsData(isDaara) {
           <td>${tx.date}</td>
           <td><strong>${tx.eleve}</strong></td>
           <td>${tx.motif}</td>
-          <td><strong class="text-gold">${tx.montant}</strong></td>
-          <td><span class="badge-tag" style="background: rgba(27,164,232,0.15); color: #1BA4E8;">${tx.operateur}</span></td>
-          <td><button class="btn btn-gold" style="padding: 0.3rem 0.7rem; font-size: 0.78rem; font-weight: 700;" onclick="openReceiptModal('${tx.ref}', '${safeEleve}', '${tx.montant}', '${safeMotif}', '${tx.tel || ''}', '${tx.operateur}', '${safeSchool}')">📄 Facture / Reçu</button></td>
+          <td><strong class="text-turquoise">${tx.montant}</strong></td>
+          <td><span class="badge-tag" style="background: rgba(0, 210, 180, 0.15); color: #00D2B4;">${tx.operateur}</span></td>
+          <td><button class="btn btn-gold" style="padding: 0.3rem 0.7rem; font-size: 0.78rem; font-weight: 700; display:inline-flex; align-items:center; gap:0.3rem;" onclick="openReceiptModal('${tx.ref}', '${safeEleve}', '${tx.montant}', '${safeMotif}', '${tx.tel || ''}', '${tx.operateur}', '${safeSchool}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Facture / Reçu</button></td>
         `;
         financeBody.appendChild(trF);
       });
@@ -12091,7 +12089,7 @@ function openModalNewStudent(forcedType = null) {
   }
 
   if (isDaara) {
-    if (iconEl) iconEl.textContent = '🕌';
+    if (iconEl) iconEl.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.5 2-3 3.5-3 5.5a3 3 0 0 0 6 0C15 6.5 13.5 5 12 3z"/><path d="M4 21V10l8-4 8 4v11"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg>`;
     if (titleEl) titleEl.textContent = 'Inscription d\'un Nouveau Talibé';
     if (subEl) subEl.textContent = 'Affectation immédiate au dortoir, numéro de chambre et mémorisation Hizb.';
     if (badgeEl) {
@@ -12109,12 +12107,15 @@ function openModalNewStudent(forcedType = null) {
     if (parentTelLabelEl) parentTelLabelEl.textContent = 'Téléphone WhatsApp Parent *';
     if (parentInput) parentInput.placeholder = 'Ex: Cheikh Tidiane Sow';
     if (submitBtnEl) {
-      submitBtnEl.textContent = '✓ Valider l\'Inscription & Affecter au Dortoir';
+      submitBtnEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> <span>Valider l'Inscription & Affecter au Dortoir</span>`;
       submitBtnEl.className = 'btn btn-gold';
       submitBtnEl.style.background = '';
+      submitBtnEl.style.display = 'inline-flex';
+      submitBtnEl.style.alignItems = 'center';
+      submitBtnEl.style.gap = '0.35rem';
     }
   } else if (isInstitut) {
-    if (iconEl) iconEl.textContent = '🎓';
+    if (iconEl) iconEl.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
     if (titleEl) titleEl.textContent = 'Inscription d\'un Nouvel Étudiant';
     if (subEl) subEl.textContent = 'Affectation à la filière professionnelle, promotion et carnet d\'études supérieures.';
     if (badgeEl) {
@@ -12136,13 +12137,16 @@ function openModalNewStudent(forcedType = null) {
     if (parentTelLabelEl) parentTelLabelEl.textContent = 'Téléphone WhatsApp de l\'étudiant ou contact *';
     if (parentInput) parentInput.placeholder = 'Ex: Mouhamed Bachir Sow (ou Contact d\'urgence)';
     if (submitBtnEl) {
-      submitBtnEl.textContent = '✓ Valider l\'Inscription de l\'Étudiant';
+      submitBtnEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> <span>Valider l'Inscription de l'Étudiant</span>`;
       submitBtnEl.className = 'btn btn-primary';
       submitBtnEl.style.background = 'linear-gradient(135deg, #3B82F6, #1D4ED8)';
+      submitBtnEl.style.display = 'inline-flex';
+      submitBtnEl.style.alignItems = 'center';
+      submitBtnEl.style.gap = '0.35rem';
     }
   } else {
     // Mode École Privée
-    if (iconEl) iconEl.textContent = '🏫';
+    if (iconEl) iconEl.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
     if (titleEl) titleEl.textContent = 'Inscription d\'un Nouvel Élève';
     if (subEl) subEl.textContent = 'Affectation pédagogique, classe et carnet de scolarité.';
     if (badgeEl) {
@@ -12164,17 +12168,20 @@ function openModalNewStudent(forcedType = null) {
     if (parentTelLabelEl) parentTelLabelEl.textContent = 'Téléphone WhatsApp Parent *';
     if (parentInput) parentInput.placeholder = 'Ex: Cheikh Tidiane Sow';
     if (submitBtnEl) {
-      submitBtnEl.textContent = '✓ Valider l\'Inscription de l\'Élève';
+      submitBtnEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> <span>Valider l'Inscription de l'Élève</span>`;
       submitBtnEl.className = 'btn btn-gold';
       submitBtnEl.style.background = '';
+      submitBtnEl.style.display = 'inline-flex';
+      submitBtnEl.style.alignItems = 'center';
+      submitBtnEl.style.gap = '0.35rem';
     }
   }
 
   // Remplir dynamiquement les classes ou filières réelles de l'établissement
   const classSelect = document.getElementById('newStudentClasse');
   const customOptionHtml = isInstitut 
-    ? `<option value="__CUSTOM__">✍️ Autre filière ou spécialité (saisie libre)...</option>`
-    : `<option value="__CUSTOM__">✍️ Autre classe ou section (saisie libre)...</option>`;
+    ? `<option value="__CUSTOM__">Autre filière ou spécialité (saisie libre)...</option>`
+    : `<option value="__CUSTOM__">Autre classe ou section (saisie libre)...</option>`;
 
   if (classSelect) {
     const customClasses = getEstablishmentClasses();
@@ -12228,7 +12235,7 @@ function openModalNewStudent(forcedType = null) {
       : 'Ex: 6ème Bilingue, 2nde S, CM1 B...';
   }
   if (toggleBtn) {
-    toggleBtn.innerHTML = isInstitut ? `<span>✏️</span> <span>Écrire ma filière</span>` : `<span>✏️</span> <span>Saisie manuelle</span>`;
+    toggleBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> <span>${isInstitut ? 'Écrire ma filière' : 'Saisie manuelle'}</span>`;
   }
 
   // Vider les champs
@@ -12890,23 +12897,31 @@ window.addEventListener('afterprint', () => {
 });
 
 function showNotification(message) {
+  const cleanMsg = typeof message === 'string'
+    ? message.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1FA00}-\u{1FAFF}\u{1F1E0}-\u{1F1FF}]/ug, '').trim()
+    : message;
+
   const toast = document.createElement('div');
   toast.style.cssText = `
     position: fixed;
     bottom: 24px;
     right: 24px;
-    background: #0E243F;
+    background: #0B132B;
     border: 1px solid #00D2B4;
     color: #F8F9FA;
-    padding: 1rem 1.4rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px rgba(0,210,180,0.3);
+    padding: 0.85rem 1.35rem;
+    border-radius: 10px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6), 0 0 18px rgba(0,210,180,0.25);
     z-index: 9999;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     animation: slideIn 0.3s ease;
+    font-family: 'Outfit', sans-serif;
   `;
-  toast.textContent = message;
+  toast.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${cleanMsg}</span>`;
   document.body.appendChild(toast);
 
   setTimeout(() => {
@@ -13385,7 +13400,7 @@ function selectQuizAnswer(selectedIndex, clickedBtn) {
     feedbackBox.style.background = 'rgba(239, 68, 68, 0.15)';
     feedbackBox.style.border = '1px solid #EF4444';
     feedbackBox.style.color = '#F87171';
-    feedbackBox.innerHTML = `<strong>❌ Réponse incorrecte.</strong> ${q.explanation}`;
+    feedbackBox.innerHTML = `<strong>Réponse incorrecte.</strong> ${q.explanation}`;
   }
 
   document.getElementById('quizScoreText').textContent = `${userQuizScore} / ${activeQuiz.questions.length}`;
@@ -13398,7 +13413,7 @@ function nextQuizQuestion() {
     renderQuizCurrentQuestion();
   } else {
     const total = activeQuiz.questions.length;
-    alert(`🏆 Quiz terminé ! Votre score final est de : ${userQuizScore} / ${total}`);
+    alert(`Quiz terminé ! Votre score final est de : ${userQuizScore} / ${total}`);
     showNotification(`Score final enregistré : ${userQuizScore}/${total} ! Félicitations.`);
     closeAllModals();
   }
@@ -13489,11 +13504,11 @@ function getAccessShareMessage(role) {
   const keys = getAccessKeysForSchool();
 
   if (role === 'teacher') {
-    return `📚 Bonjour ! L'établissement "${est.name}" a activé votre espace Enseignant/Oustaz sur SunuSchool Express. Accédez à vos classes et saisissez vos notes via ce lien : https://sunuschool.sn/#acces?role=teacher avec votre Clé d'Accès : ${keys.teacher}.`;
+    return `Bonjour ! L'établissement "${est.name}" a activé votre espace Enseignant/Oustaz sur SunuSchool Express. Accédez à vos classes et saisissez vos notes via ce lien : https://sunuschool.sn/#acces?role=teacher avec votre Clé d'Accès : ${keys.teacher}.`;
   } else if (role === 'parent') {
-    return `👨‍👩‍👧 Bonjour Chers Parents ! L'établissement "${est.name}" a mis en place SunuSchool Express. Retrouvez les bulletins scolaires et les reçus de paiement Mobile Money de vos enfants sur : https://sunuschool.sn/#acces?role=parent avec votre Identifiant Parent : ${keys.parent}.`;
+    return `Bonjour Chers Parents ! L'établissement "${est.name}" a mis en place SunuSchool Express. Retrouvez les bulletins scolaires et les reçus de paiement Mobile Money de vos enfants sur : https://sunuschool.sn/#acces?role=parent avec votre Identifiant Parent : ${keys.parent}.`;
   } else {
-    return `🎓 Bonjour ! Accédez à vos cours, notes et devoirs de "${est.name}" sur : https://sunuschool.sn/#acces?role=student avec votre Matricule Élève : ${keys.student}.`;
+    return `Bonjour ! Accédez à vos cours, notes et devoirs de "${est.name}" sur : https://sunuschool.sn/#acces?role=student avec votre Matricule Élève : ${keys.student}.`;
   }
 }
 
@@ -13713,7 +13728,7 @@ const studentDemoData = {
     matricule: 'MAT-2026-042',
     class: '6ème A (Collège Privé)',
     school: "Mon Établissement",
-    avatar: '🎓',
+    avatar: '',
     status: 'Élève Régulier • Délégué de Classe',
     stat1: { label: 'Moyenne 1er Trimestre', value: '16.45 / 20', sub: 'Mention Très Bien' },
     stat2: { label: 'Classement Trimestriel', value: '2ème / 38', sub: 'Tableau d\'Honneur' },
@@ -13738,10 +13753,10 @@ const studentDemoData = {
       { teacher: 'Mme Khady Diop (Professeur de Français)', remark: "Vocabulaire soigné, syntaxe irréprochable et participation dynamique aux débats oraux.", decision: "Tableau d'Honneur", badgeCls: "badge-primary" }
     ],
     resources: [
-      { title: 'Fiche Méthode : Équations & Problèmes du 1er Degré', size: 'PDF • 1.4 Mo', subject: 'Mathématiques', icon: '📐' },
-      { title: 'Guide de Rédaction & Figures de Style en 6ème', size: 'PDF • 850 Ko', subject: 'Français', icon: '✍️' },
-      { title: 'Schémas Bilan : Système Respiratoire & Sanguin', size: 'PDF • 2.1 Mo', subject: 'SVT', icon: '🔬' },
-      { title: 'Annales & Sujets Type Collège du Sénégal', size: 'PDF • 3.5 Mo', subject: 'Général', icon: '📚' }
+      { title: 'Fiche Méthode : Équations & Problèmes du 1er Degré', size: 'PDF • 1.4 Mo', subject: 'Mathématiques', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"></path><path d="M2 22L12 2l10 20"></path><path d="M7 12h10"></path></svg>' },
+      { title: 'Guide de Rédaction & Figures de Style en 6ème', size: 'PDF • 850 Ko', subject: 'Français', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' },
+      { title: 'Schémas Bilan : Système Respiratoire & Sanguin', size: 'PDF • 2.1 Mo', subject: 'SVT', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"></path><path d="M3 22h18"></path><path d="M14 22a7 7 0 1 0-7-7v7"></path><path d="M9 14h2"></path><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"></path><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"></path></svg>' },
+      { title: 'Annales & Sujets Type Collège du Sénégal', size: 'PDF • 3.5 Mo', subject: 'Général', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>' }
     ],
     timetable: {
       days: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
@@ -13790,7 +13805,7 @@ const studentDemoData = {
     matricule: 'DAA-2026-001',
     class: 'Niveau 2 (Hifz & Mémorisation Avancée)',
     school: 'Mon Daara Moderne',
-    avatar: '👳‍♂️',
+    avatar: '',
     status: 'Talibé Assidu • 9 Hizbs Validés',
     stat1: { label: 'Mémorisation Coranique', value: '9 Hizbs Validés', sub: 'Progression : 15% du Coran' },
     stat2: { label: 'Récitation Tajwîd', value: '18.0 / 20', sub: '1er du Groupe Hifz' },
@@ -13810,9 +13825,9 @@ const studentDemoData = {
       { teacher: 'Oustaz Abdoulaye Ba (Maître Titulaire Hifz)', remark: "Macha'Allah ! Diction limpide, grande piété et sérieux admirable lors des révisions du matin. Qu'Allah bénisse son apprentissage.", decision: "Passage au 10ème Hizb validé avec Félicitations", badgeCls: "badge-gold" }
     ],
     resources: [
-      { title: 'Tableau Récapitulatif des Règles de Tajwîd (Madd & Ghunna)', size: 'PDF • 950 Ko', subject: 'Tajwîd', icon: '📖' },
-      { title: 'Guide de Calligraphie Arabe sur Planchette Allwa', size: 'PDF • 1.8 Mo', subject: 'Calligraphie', icon: '✒️' },
-      { title: 'Calendrier des 60 Hizbs & Fiche d\'Émargement', size: 'PDF • 600 Ko', subject: 'Hifz', icon: '🗓️' }
+      { title: 'Tableau Récapitulatif des Règles de Tajwîd (Madd & Ghunna)', size: 'PDF • 950 Ko', subject: 'Tajwîd', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00D2B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' },
+      { title: 'Guide de Calligraphie Arabe sur Planchette Allwa', size: 'PDF • 1.8 Mo', subject: 'Calligraphie', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>' },
+      { title: 'Calendrier des 60 Hizbs & Fiche d\'Émargement', size: 'PDF • 600 Ko', subject: 'Hifz', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>' }
     ],
     timetable: {
       days: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
@@ -14079,20 +14094,20 @@ function renderStudentPortalContent() {
         bannerContainer.innerHTML = `
           <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <span style="font-size: 1.4rem;">⚠️</span>
+              <span style="color: #F87171; display: flex; align-items: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
               <div style="font-size: 0.84rem; color: #FCA5A5;">
                 <strong>Aucun élève inscrit dans votre établissement :</strong> Veuillez inscrire vos élèves depuis le tableau de bord pour consulter leurs dossiers réels.
               </div>
             </div>
             <button class="btn btn-gold" style="font-size: 0.78rem; padding: 0.4rem 0.8rem;" onclick="closeStudentPortal(); openNewRegistrationInWs();">
-              ➕ Inscrire un Élève
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>Inscrire un Élève
             </button>
           </div>
         `;
       } else {
         bannerContainer.innerHTML = `
           <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.3rem;">🛡️</span>
+            <span style="color: #10B981; display: flex; align-items: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
             <div style="font-size: 0.82rem; color: #6EE7B7; line-height: 1.4;">
               <strong>ESPACE ÉLÈVE CONNECTÉ À VOTRE ÉTABLISSEMENT RÉEL :</strong>
               Consultez le relevé réel et l'assiduité de vos élèves inscrits. Pour tout élève nouvellement inscrit, le relevé est vierge <strong>(-- / 20)</strong> jusqu'à la notation par ses professeurs.
@@ -14104,7 +14119,7 @@ function renderStudentPortalContent() {
       // Mode Démo / Vitrine
       bannerContainer.innerHTML = `
         <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-size: 1.3rem;">💡</span>
+          <span style="color: #F59E0B; display: flex; align-items: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
           <div style="font-size: 0.82rem; color: #FDE68A; line-height: 1.4;">
             <strong>SPÉCIMEN DE DÉMONSTRATION (Exemple de Bulletin Trimestriel Finalisé) :</strong>
             Ce profil illustre un bulletin complet avec notes et devoirs terminés. <em>Dans votre établissement réel, un élève nouvellement inscrit démarre avec un relevé strictement vierge (-- / 20) jusqu'à ce que ses professeurs saisissent ses premières notes.</em>
@@ -14131,7 +14146,7 @@ function renderStudentPortalContent() {
         matricule: cur.matricule,
         class: cur.classe || (isDaaraEstablishment ? `Niveau ${Math.ceil((cur.hizb || 1) / 10)} (Hifz)` : 'Non assignée'),
         school: currentEstablishment.name || 'Établissement Actif',
-        avatar: isDaaraEstablishment ? '👳' : '🎓',
+        avatar: '',
         status: `Inscrit(e) le ${cur.dateInscription || 'Récemment'}`,
         isReal: true,
         hasRealGrades: hasRealGrades,
@@ -14181,7 +14196,7 @@ function renderStudentPortalContent() {
         matricule: '--',
         class: 'Non assignée',
         school: currentEstablishment.name || 'Mon Établissement',
-        avatar: isDaaraEstablishment ? '👳' : '🎓',
+        avatar: '',
         status: 'Effectif vierge',
         isReal: true,
         hasRealGrades: false,
@@ -14230,10 +14245,10 @@ function renderStudentPortalContent() {
   if (modeBadge) {
     if (currentStudentContext === 'ECOLE') {
       modeBadge.className = 'badge-tag badge-primary';
-      modeBadge.textContent = `🏫 Mode École Privée (${studentData.name})`;
+      modeBadge.textContent = `Mode École Privée (${studentData.name})`;
     } else {
       modeBadge.className = 'badge-tag badge-success';
-      modeBadge.textContent = `🕌 Mode Daara Moderne (${studentData.name})`;
+      modeBadge.textContent = `Mode Daara Moderne (${studentData.name})`;
     }
   }
 
@@ -14301,7 +14316,7 @@ function renderStudentGradesTable(studentData) {
     tbody.innerHTML = `
       <tr>
         <td colspan="7" style="text-align: center; padding: 2.8rem 1.5rem; background: rgba(255,255,255,0.015);">
-          <div style="font-size: 2.5rem; margin-bottom: 0.6rem;">📋</div>
+          <div style="width: 52px; height: 52px; margin: 0 auto 0.6rem; border-radius: 50%; background: rgba(0,210,180,0.12); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
           <div style="font-size: 1.1rem; font-weight: 700; color: var(--blanc-pur); margin-bottom: 0.35rem;">
             Dossier Vierge • Aucune note enregistrée
           </div>
@@ -14442,10 +14457,10 @@ function renderStudentTimetable(studentData) {
             <div style="background: ${bg}; border-left: 3px solid ${border}; border-radius: 6px; padding: 0.45rem 0.55rem; height: 100%; box-sizing: border-box;">
               <div style="font-weight: 700; color: ${badgeColor}; font-size: 0.8rem; line-height: 1.25; margin-bottom: 0.2rem;">${course.subject}</div>
               <div style="font-size: 0.72rem; color: var(--blanc-pur); display: flex; align-items: center; gap: 0.2rem;">
-                <span>👨‍🏫</span> <span>${course.teacher}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> <span>${course.teacher}</span>
               </div>
               <div style="font-size: 0.69rem; color: var(--gris-400); margin-top: 0.2rem;">
-                📍 ${course.room}
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ${course.room}
               </div>
             </div>
           </td>
@@ -14558,7 +14573,7 @@ function renderStudentHomeworkList(studentData) {
     }
     container.innerHTML = `
       <div style="text-align: center; padding: 2.2rem 1.2rem; background: rgba(255, 255, 255, 0.02); border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.1);">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📝</div>
+        <div style="width: 48px; height: 48px; margin: 0 auto 0.5rem; border-radius: 50%; background: rgba(0,210,180,0.12); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></div>
         <div style="font-weight: 700; color: var(--blanc-pur); margin-bottom: 0.25rem;">Aucun devoir à rendre pour le moment</div>
         <div style="font-size: 0.82rem; color: var(--gris-400);">
           L'élève <strong>${data.name || 'inscrit(e)'}</strong> est à jour. Les devoirs et travaux de classe donnés par les professeurs apparaîtront ici.
@@ -14590,8 +14605,8 @@ function renderStudentHomeworkList(studentData) {
       </div>
       <p style="font-size: 0.82rem; color: var(--gris-300); margin: 0 0 0.6rem 0;">${hw.desc}</p>
       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--gris-400); flex-wrap: wrap; gap: 0.5rem;">
-        <span>📅 Échéance : <strong style="color: ${hw.done ? 'var(--gris-400)' : 'var(--gold-400)'};">${hw.dueDate}</strong> • Enseignant : ${hw.teacher}</span>
-        <span style="color: ${hw.done ? '#10B981' : '#F59E0B'}; font-weight: 700;">${hw.done ? '✓ Terminé' : '⏱ En cours'}</span>
+        <span>Échéance : <strong style="color: ${hw.done ? 'var(--gris-400)' : 'var(--gold-400)'};">${hw.dueDate}</strong> • Enseignant : ${hw.teacher}</span>
+        <span style="color: ${hw.done ? '#10B981' : '#F59E0B'}; font-weight: 700;">${hw.done ? '✓ Terminé' : 'En cours'}</span>
       </div>
     </div>
   `).join('');
@@ -14628,7 +14643,7 @@ function renderStudentAppreciations(studentData) {
   if (data.isReal && (!data.appreciations || data.appreciations.length === 0)) {
     container.innerHTML = `
       <div style="text-align: center; padding: 2.2rem 1.2rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1);">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+        <div style="width: 48px; height: 48px; margin: 0 auto 0.5rem; border-radius: 50%; background: rgba(0,210,180,0.12); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
         <div style="font-weight: 700; color: var(--blanc-pur); margin-bottom: 0.25rem;">Appréciations en attente du Conseil de Classe</div>
         <div style="font-size: 0.82rem; color: var(--gris-400); max-width: 520px; margin: 0 auto; line-height: 1.5;">
           Les remarques pédagogiques officielles des professeurs et la mention du Conseil de Classe pour <strong>${data.name || 'cet élève'}</strong> apparaîtront ici lors de la clôture des délibérations trimestrielles.
@@ -14665,7 +14680,7 @@ function renderStudentResources() {
         <div style="font-size: 0.76rem; color: var(--turquoise-400); margin-bottom: 0.6rem;">${r.subject} • ${r.size}</div>
       </div>
       <button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; justify-content: center; color: #60A5FA; border-color: rgba(96, 165, 250, 0.4);" onclick="downloadStudentResource('${r.title.replace(/'/g, "\\'")}')">
-        ⬇️ Télécharger la Fiche
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Télécharger la Fiche
       </button>
     </div>
   `).join('');
@@ -14921,7 +14936,7 @@ async function openTeacherPortalModal(accessKey) {
       accessKey: 'ENS-2026-01',
       telephone: '+221 77 521 80 97',
       email: 'fatou.diene@emf.sn',
-      avatar: '👩‍🏫',
+      avatar: '',
       classesAffectees: ['2nde L', '1ère L1', 'Terminale L2', 'Terminale S2', '1ère S1', '2nde S']
     },
     'ENS-2026-02': {
@@ -14931,7 +14946,7 @@ async function openTeacherPortalModal(accessKey) {
       accessKey: 'ENS-2026-02',
       telephone: '+221 77 168 51 48',
       email: 'nabou.diome@emf.sn',
-      avatar: '👨‍🏫',
+      avatar: '',
       classesAffectees: ['2nde L', '1ère L1', 'Terminale L2']
     },
     'ENS-2026-03': {
@@ -14941,7 +14956,7 @@ async function openTeacherPortalModal(accessKey) {
       accessKey: 'ENS-2026-03',
       telephone: '+221 76 150 39 38',
       email: 'aziz.diome@emf.sn',
-      avatar: '👨‍🏫',
+      avatar: '',
       classesAffectees: ['2nde L', '1ère L1', 'Terminale L2', '2nde S', 'Terminale S2', '1ère S1']
     },
     'ENS-2026-04': {
@@ -14951,7 +14966,7 @@ async function openTeacherPortalModal(accessKey) {
       accessKey: 'ENS-2026-04',
       telephone: '+221 77 757 27 06',
       email: 'ousmane.niang@emf.sn',
-      avatar: '👨‍🏫',
+      avatar: '',
       classesAffectees: ['2nde L', '1ère L1', 'Terminale L2']
     }
   };
@@ -14978,7 +14993,7 @@ async function openTeacherPortalModal(accessKey) {
         accessKey: found.mat || rawKey,
         telephone: found.tel || found.telephone || '',
         email: found.email || '',
-        avatar: '👨‍🏫',
+        avatar: '',
         classesAffectees: found.classes || []
       };
     }
@@ -15187,7 +15202,7 @@ function renderTeacherPortalContent() {
   const subjectsEl = document.getElementById('teacherSubjectsDisplay');
   const schoolEl = document.getElementById('teacherSchoolNameDisplay');
 
-  if (avatarEl) avatarEl.textContent = teacher.avatar || '👨‍🏫';
+  if (avatarEl) avatarEl.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>';
   if (nameEl) nameEl.textContent = `Espace Enseignant : ${teacher.nomComplet}`;
   if (keyBadgeEl) keyBadgeEl.textContent = `✓ CLÉ ACTIVE : ${teacher.accessKey}`;
   if (subjectsEl) subjectsEl.textContent = teacher.matiere;
@@ -15201,10 +15216,10 @@ function renderTeacherPortalContent() {
   if (modeBadge) {
     if (session.context === 'DAARA') {
       modeBadge.className = 'badge-tag badge-success';
-      modeBadge.textContent = `🕌 Mode Daara Moderne (${teacher.nomComplet})`;
+      modeBadge.textContent = `Mode Daara Moderne (${teacher.nomComplet})`;
     } else {
       modeBadge.className = 'badge-tag badge-primary';
-      modeBadge.textContent = `🏫 Mode École Privée (${teacher.nomComplet})`;
+      modeBadge.textContent = `Mode École Privée (${teacher.nomComplet})`;
     }
   }
 
@@ -15371,7 +15386,7 @@ function renderTeacherGradesTable() {
         </td>
         <td style="text-align: right;">
           <button type="button" class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem; color: var(--turquoise-400); border-color: rgba(0,210,180,0.3);" onclick="saveSingleGrade('${s.id}')">
-            💾 Valider
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><polyline points="20 6 9 17 4 12"></polyline></svg>Valider
           </button>
         </td>
       </tr>
@@ -15520,7 +15535,7 @@ function renderTeacherAppreciations() {
             </select>
           </div>
           <button type="button" class="btn btn-primary" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="saveTeacherAppreciation('${s.id}')">
-            📝 Certifier l'Appréciation
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><polyline points="20 6 9 17 4 12"></polyline></svg>Certifier l'Appréciation
           </button>
         </div>
       </div>
@@ -15605,7 +15620,7 @@ function renderTeacherAttendanceTable() {
         <td style="text-align: right;">
           ${isAbs ? `
             <button type="button" class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem; color: #34D399; border-color: rgba(52, 211, 153, 0.4);" onclick="sendAttendanceWhatsAppAlert('${s.id}')">
-              🚨 Alerte WhatsApp (${s.parentPhone})
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>Alerte WhatsApp (${s.parentPhone})
             </button>
           ` : `
             <span style="font-size: 0.74rem; color: var(--gris-500);">✓ En règle</span>
@@ -15690,7 +15705,7 @@ function renderTeacherHomeworkList() {
       </div>
       <p style="font-size: 0.8rem; color: var(--gris-300); margin: 0 0 0.5rem 0;">${hw.desc}</p>
       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--gris-400);">
-        <span>📅 Pour le : <strong style="color: var(--gold-400);">${hw.dueDate}</strong></span>
+        <span>Pour le : <strong style="color: var(--gold-400);">${hw.dueDate}</strong></span>
         <span style="color: #34D399;">${hw.status}</span>
       </div>
     </div>
@@ -15718,7 +15733,7 @@ function addTeacherHomework(e) {
     class: classEl ? classEl.value : 'Toutes',
     dueDate: dateEl ? dateEl.value : new Date().toISOString().split('T')[0],
     desc: descEl.value.trim(),
-    status: '📢 Nouveau • Notifié'
+    status: 'Nouveau • Notifié'
   };
 
   TeacherSession.addHomework(newHw);
@@ -16090,19 +16105,19 @@ function renderParentPortalContent() {
       modeBadgeEl.style.background = 'rgba(59, 130, 246, 0.2)';
       modeBadgeEl.style.border = '1px solid rgba(59, 130, 246, 0.4)';
       modeBadgeEl.style.color = '#93C5FD';
-      modeBadgeEl.innerHTML = '🎓 Mode Institut Supérieur (BTS & Pro)';
+      modeBadgeEl.innerHTML = 'Mode Institut Supérieur (BTS & Pro)';
     } else if (isDaara) {
       modeBadgeEl.className = 'badge-tag badge-gold';
       modeBadgeEl.style.background = '';
       modeBadgeEl.style.border = '';
       modeBadgeEl.style.color = '';
-      modeBadgeEl.innerHTML = '🕌 Mode Daara Moderne (Internat & Hifz)';
+      modeBadgeEl.innerHTML = 'Mode Daara Moderne (Internat & Hifz)';
     } else {
       modeBadgeEl.className = 'badge-tag badge-primary';
       modeBadgeEl.style.background = '';
       modeBadgeEl.style.border = '';
       modeBadgeEl.style.color = '';
-      modeBadgeEl.innerHTML = '🏫 Mode École Privée d\'Excellence';
+      modeBadgeEl.innerHTML = 'Mode École Privée d\'Excellence';
     }
   }
 
@@ -16111,15 +16126,15 @@ function renderParentPortalContent() {
   const btnInstitut = document.getElementById('parentSwitchBtnInstitut');
   if (btnEcole) {
     btnEcole.className = isEcole ? 'btn btn-primary' : 'btn btn-outline';
-    btnEcole.innerHTML = `🏫 Mode École Privée ${ecoleCount > 0 ? `(${ecoleCount})` : ''}`;
+    btnEcole.innerHTML = `Mode École Privée ${ecoleCount > 0 ? `(${ecoleCount})` : ''}`;
   }
   if (btnDaara) {
     btnDaara.className = isDaara ? 'btn btn-primary' : 'btn btn-outline';
-    btnDaara.innerHTML = `🕌 Mode Daara Moderne ${daaraCount > 0 ? `(${daaraCount})` : ''}`;
+    btnDaara.innerHTML = `Mode Daara Moderne ${daaraCount > 0 ? `(${daaraCount})` : ''}`;
   }
   if (btnInstitut) {
     btnInstitut.className = isInstitut ? 'btn btn-primary' : 'btn btn-outline';
-    btnInstitut.innerHTML = `🎓 Mode Institut Supérieur ${institutCount > 0 ? `(${institutCount})` : ''}`;
+    btnInstitut.innerHTML = `Mode Institut Supérieur ${institutCount > 0 ? `(${institutCount})` : ''}`;
   }
 
   // 2. Bannière de statut
@@ -16129,7 +16144,7 @@ function renderParentPortalContent() {
       if (isInstitut) {
         bannerContainer.innerHTML = `
           <div style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.3rem;">🎓</span>
+            <span style="color: #60A5FA; display: flex; align-items: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
             <div style="font-size: 0.82rem; color: #93C5FD; line-height: 1.4;">
               <strong>ESPACE PARENT INSTITUT OFFICIEL :</strong> Dossiers certifiés de vos étudiants inscrits à <strong>${activeSchool}</strong>. Suivi pédagogique semestriel (LMD & Crédits ECTS), conventions et insertion professionnelle.
             </div>
@@ -16138,7 +16153,7 @@ function renderParentPortalContent() {
       } else if (isDaara) {
         bannerContainer.innerHTML = `
           <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.3rem;">🕌</span>
+            <span style="color: #F59E0B; display: flex; align-items: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
             <div style="font-size: 0.82rem; color: #FCD34D; line-height: 1.4;">
               <strong>ESPACE PARENT DAARA OFFICIEL :</strong> Dossiers certifiés de vos talibés inscrits à <strong>${activeSchool}</strong>. Suivi de mémorisation du Coran (Hifz), Tajwîd et internat mis à jour par l'Oustaz.
             </div>
@@ -16147,7 +16162,7 @@ function renderParentPortalContent() {
       } else {
         bannerContainer.innerHTML = `
           <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.3rem;">👨‍👩‍👧</span>
+            <span style="color: #10B981; display: flex; align-items: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg></span>
             <div style="font-size: 0.82rem; color: #6EE7B7; line-height: 1.4;">
               <strong>ESPACE PARENT OFFICIEL :</strong> Dossiers certifiés de vos enfants inscrits à <strong>${activeSchool}</strong>. Les relevés et évaluations sont mis à jour directement par leurs enseignants.
             </div>
@@ -16158,13 +16173,13 @@ function renderParentPortalContent() {
       // Le parent a des dossiers dans d'autres modes !
       let altButtonsHtml = '';
       if (!isEcole && ecoleCount > 0) {
-        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('ECOLE')">🏫 Mode École (${ecoleCount})</button> `;
+        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('ECOLE')">Mode École (${ecoleCount})</button> `;
       }
       if (!isDaara && daaraCount > 0) {
-        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('DAARA')">🕌 Mode Daara (${daaraCount})</button> `;
+        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('DAARA')">Mode Daara (${daaraCount})</button> `;
       }
       if (!isInstitut && institutCount > 0) {
-        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('INSTITUT')">🎓 Mode Institut (${institutCount})</button> `;
+        altButtonsHtml += `<button type="button" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="switchParentPortalContext('INSTITUT')">Mode Institut (${institutCount})</button> `;
       }
 
       const curLabel = isInstitut ? 'Mode Institut' : (isDaara ? 'Mode Daara' : 'Mode École Privée');
@@ -16195,14 +16210,14 @@ function renderParentPortalContent() {
     if (children.length === 0) {
       if (otherTotal > 0) {
         let jumpBtns = '';
-        if (!isEcole && ecoleCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('ECOLE')">Voir mes dossiers en 🏫 École Privée (${ecoleCount}) →</button> `;
-        if (!isDaara && daaraCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('DAARA')">Voir mes dossiers en 🕌 Daara Moderne (${daaraCount}) →</button> `;
-        if (!isInstitut && institutCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('INSTITUT')">Voir mes dossiers en 🎓 Institut Supérieur (${institutCount}) →</button> `;
+        if (!isEcole && ecoleCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('ECOLE')">Voir mes dossiers en École Privée (${ecoleCount}) →</button> `;
+        if (!isDaara && daaraCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('DAARA')">Voir mes dossiers en Daara Moderne (${daaraCount}) →</button> `;
+        if (!isInstitut && institutCount > 0) jumpBtns += `<button type="button" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="switchParentPortalContext('INSTITUT')">Voir mes dossiers en Institut Supérieur (${institutCount}) →</button> `;
 
         const curLabel = isInstitut ? 'Institut Supérieur' : (isDaara ? 'Daara Moderne' : 'École Privée');
         cardsContainer.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1.5rem; background: rgba(255,255,255,0.02); border: 1.5px dashed rgba(245, 158, 11, 0.3); border-radius: 12px;">
-            <div style="font-size: 2.4rem; margin-bottom: 0.5rem;">${isInstitut ? '🎓' : (isDaara ? '🕌' : '👨‍👧‍👦')}</div>
+            <div style="width: 54px; height: 54px; margin: 0 auto 0.6rem; border-radius: 50%; background: rgba(0,210,180,0.12); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg></div>
             <h5 style="color: #FFF; font-size: 1.05rem; margin-bottom: 0.3rem;">Aucun dossier actif dans ce mode</h5>
             <p style="color: var(--gris-400); font-size: 0.85rem; max-width: 480px; margin: 0 auto 1.2rem;">
               Votre numéro (${currentParentSession.phone}) n'a pas de dossier actif en ${curLabel}, mais ${otherTotal} dossier(s) existe(nt) dans vos autres filières.
@@ -16215,7 +16230,7 @@ function renderParentPortalContent() {
       } else {
         cardsContainer.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1.5rem; background: rgba(255,255,255,0.02); border: 1.5px dashed rgba(255,255,255,0.12); border-radius: 12px;">
-            <div style="font-size: 2.4rem; margin-bottom: 0.5rem;">👨‍👧‍👦</div>
+            <div style="width: 54px; height: 54px; margin: 0 auto 0.6rem; border-radius: 50%; background: rgba(0,210,180,0.12); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg></div>
             <h5 style="color: #FFF; font-size: 1.05rem; margin-bottom: 0.3rem;">Aucun dossier rattaché à ce numéro</h5>
             <p style="color: var(--gris-400); font-size: 0.85rem; max-width: 480px; margin: 0 auto;">
               Votre identifiant téléphonique (${currentParentSession.phone}) n'est associé à aucun dossier scolaire, coranique ou universitaire.
@@ -16242,9 +16257,7 @@ function renderParentPortalContent() {
             <div style="background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: var(--radius-md); padding: 1.2rem;">
               <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.9rem;">
                 <div style="display: flex; gap: 0.75rem; align-items: center;">
-                  <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                    🎓
-                  </div>
+                  <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); display: flex; align-items: center; justify-content: center; color: #60A5FA;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
                   <div>
                     <h5 style="margin: 0; font-size: 1.05rem; color: var(--blanc-pur);">${s.prenom} ${s.nom}</h5>
                     <span style="font-size: 0.78rem; color: #93C5FD;">Matricule : ${s.matricule} • ${filiereVal}</span>
@@ -16287,10 +16300,10 @@ function renderParentPortalContent() {
 
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                  📑 Relevé Semestriel LMD
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Relevé Semestriel LMD
                 </button>
                 <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenConvention('${s.id}')" title="Voir convention de stage">
-                  🤝 Convention de Stage
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>Convention de Stage
                 </button>
               </div>
             </div>
@@ -16312,9 +16325,7 @@ function renderParentPortalContent() {
             <div style="background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 1.2rem;">
               <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.9rem;">
                 <div style="display: flex; gap: 0.75rem; align-items: center;">
-                  <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                    🕌
-                  </div>
+                  <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #F59E0B;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
                   <div>
                     <h5 style="margin: 0; font-size: 1.05rem; color: var(--blanc-pur);">${s.prenom} ${s.nom}</h5>
                     <span style="font-size: 0.78rem; color: var(--gold-400);">Matricule : ${s.matricule} • ${s.classe || `Niveau ${Math.ceil(hizbVal / 10)} (Hifz)`}</span>
@@ -16359,10 +16370,10 @@ function renderParentPortalContent() {
 
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                  📖 Carnet de Hifz &amp; Évaluations
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Carnet de Hifz &amp; Évaluations
                 </button>
                 <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenAppreciation('${safeNom}')" title="Voir appréciations de l'Oustaz">
-                  💬 Avis de l'Oustaz
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis de l'Oustaz
                 </button>
               </div>
             </div>
@@ -16375,9 +16386,7 @@ function renderParentPortalContent() {
           <div style="background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(0, 210, 180, 0.3); border-radius: var(--radius-md); padding: 1.2rem;">
             <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.9rem;">
               <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 210, 180, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                  🎓
-                </div>
+                <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 210, 180, 0.15); display: flex; align-items: center; justify-content: center; color: #00D2B4;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
                 <div>
                   <h5 style="margin: 0; font-size: 1.05rem; color: var(--blanc-pur);">${s.prenom} ${s.nom}</h5>
                   <span style="font-size: 0.78rem; color: var(--turquoise-400);">Matricule : ${s.matricule} • Classe : ${s.classe || s.classeId || 'Inscrit'}</span>
@@ -16406,10 +16415,10 @@ function renderParentPortalContent() {
 
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                📑 Consulter le Bulletin Officiel
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Consulter le Bulletin Officiel
               </button>
               <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenAppreciation('${safeNom}')" title="Voir appréciations des enseignants">
-                💬 Avis des Enseignants
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis des Enseignants
               </button>
             </div>
           </div>
@@ -16444,7 +16453,7 @@ function renderParentPortalContent() {
           <td><span class="badge-tag ${tx.operateur === 'WAVE' ? 'badge-primary' : 'badge-gold'}">${tx.operateur}</span></td>
           <td>
             <button type="button" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.55rem;" onclick="parentDownloadReceipt('${tx.ref}', '${tx.eleve}', '${tx.montant}', '${tx.date}', '${tx.motif}')">
-              📥 Télécharger Reçu
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; vertical-align: middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Télécharger Reçu
             </button>
           </td>
         </tr>
@@ -16467,7 +16476,7 @@ function renderParentPortalContent() {
       alertsContainer.innerHTML = children.map(c => `
         <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 0.55rem 0.8rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
           <div style="font-size: 0.83rem; color: var(--gris-200);">
-            📲 Notification automatique activée pour le numéro <strong>${currentParentSession.phone}</strong> (${c.prenom} ${c.nom})
+            Notification automatique activée pour le numéro <strong>${currentParentSession.phone}</strong> (${c.prenom} ${c.nom})
           </div>
           <span class="badge-tag badge-primary" style="font-size: 0.72rem;">WhatsApp Actif ✓</span>
         </div>
@@ -16541,7 +16550,7 @@ function parentViewBulletin(studentKey) {
   // Élever le modal du bulletin au-dessus de l'espace parent
   modal.style.zIndex = '2500';
 
-  let schoolLogo = isDaara ? '🕌' : '🏫';
+  let schoolLogo = isDaara ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>';
   let schoolName = '';
   let schoolMinistry = '';
   let schoolDetails = '';
@@ -16683,7 +16692,7 @@ function parentOpenAppreciation(studentName) {
     if (titleEl) titleEl.textContent = `Appréciation Pédagogique & Comportementale : ${targetName}`;
     if (metaEl) metaEl.textContent = `Matricule : ${targetMat} • Classe : ${targetClass} • Option Daara Moderne`;
     if (studentStat) studentStat.textContent = 'Hizb Suivi ✓';
-    if (obsLabel) obsLabel.textContent = "💬 Observation du Conseil Pédagogique :";
+    if (obsLabel) obsLabel.textContent = "Observation du Conseil Pédagogique :";
     if (obsText) {
       obsText.textContent = `« ${targetName} fait preuve d'un dévouement remarquable dans l'apprentissage et le respect des valeurs scolaires. Félicitations chaleureuses du corps professoral. »`;
     }
@@ -16701,7 +16710,7 @@ function parentOpenAppreciation(studentName) {
     if (metaEl) metaEl.textContent = `Matricule : ${targetMat} • Classe : ${targetClass} • Établissement EMF`;
     if (studentStat) studentStat.textContent = (found && found.moyenne) ? `${found.moyenne} / 20` : 'En cours';
     if (pillarSub) pillarSub.textContent = (found && found.rang) ? `Rang : ${found.rang}` : 'Assiduité 100%';
-    if (obsLabel) obsLabel.textContent = "💬 Observation du Professeur Principal :";
+    if (obsLabel) obsLabel.textContent = "Observation du Professeur Principal :";
     if (obsText) {
       obsText.textContent = `« ${targetName} fait preuve d'un travail sérieux, régulier et constructif en classe. Le conseil de classe encourage vivement à poursuivre dans cette dynamique d'excellence. »`;
     }
@@ -16813,7 +16822,7 @@ function parentOpenPayment(childName, amount, motif) {
   if (submitBtn) {
     submitBtn.style.display = 'block';
     const parentLabel = currentParentSession.name ? ` - ${currentParentSession.name}` : '';
-    submitBtn.textContent = `🌊 Valider le Règlement Wave (${cleanAmount} FCFA${parentLabel})`;
+    submitBtn.textContent = `Valider le Règlement Wave (${cleanAmount} FCFA${parentLabel})`;
   }
 
   if (typeof selectWsOperator === 'function') {
