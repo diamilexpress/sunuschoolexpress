@@ -286,13 +286,23 @@
     // ESPACE ENSEIGNANT DÉDIÉ (SUPABASE CLOUD & ISOLATION PAR TEACHER_ID)
     // ==========================================================================
 
-    // 9. Retrouver un enseignant par correspondance exacte de sa clé d'accès (access_key)
+    // 9. Retrouver un enseignant via RPC sécurisé ou recherche exacte
     async getTeacherByAccessKey(accessKey) {
       if (!accessKey || typeof accessKey !== 'string') return null;
       const cleanKey = accessKey.trim();
       if (!cleanKey) return null;
 
-      // 9.A. Recherche exacte dans public.teachers
+      // 9.A. Appel privilégié de la fonction RPC sécurisée authenticate_teacher (évite d'exposer la table teachers)
+      try {
+        const rpcRes = await apiRequest('/rest/v1/rpc/authenticate_teacher', 'POST', { p_access_key: cleanKey });
+        if (rpcRes && rpcRes.success && rpcRes.teacher) {
+          return rpcRes.teacher;
+        }
+      } catch (e) {
+        console.warn('[Supabase Frontend] RPC authenticate_teacher non disponible, repli sur REST:', e);
+      }
+
+      // 9.B. Repli si la RPC n'a pas encore été déployée
       const rows = await apiRequest(`/rest/v1/teachers?access_key=eq.${encodeURIComponent(cleanKey)}&limit=1`);
 
       if (!Array.isArray(rows) || rows.length === 0) {

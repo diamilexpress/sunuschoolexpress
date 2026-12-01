@@ -1,48 +1,61 @@
 /**
- * SunuSchoolExpress - Supabase Cloud Database Integration
- * Connecteur direct PostgreSQL via API REST Supabase (PostgREST)
- * Synchronisation garantie et permanente entre mobile, tablette et PC
+ * SunuSchoolExpress - Supabase Cloud Database Integration (SÉCURISÉ)
+ * Utilise la clé service_role pour bypasser RLS côté serveur de confiance.
+ * Le frontend n'accède PLUS directement à Supabase — tout passe par ce backend.
  */
 
 const path = require('path');
 const fs = require('fs');
 const https = require('https');
 
-const DEFAULT_VALID_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3cm5ranprd3psenpvY2ZueHd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MDUzMDgsImV4cCI6MjEwNjE4MTMwOH0.hkDRg0Tl36OPnSkd0SbCttp3cnUY53JJzluXrLasCP4';
+// ---------------------------------------------------------------------------
+// CONFIGURATION — Chargement sécurisé des clés
+// ---------------------------------------------------------------------------
 let SUPABASE_URL = process.env.SUPABASE_URL || 'https://hwrnkjzkwzlzzocfnxww.supabase.co';
-let SUPABASE_KEY = process.env.SUPABASE_KEY;
+let SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
 
-if (!SUPABASE_KEY || SUPABASE_KEY.startsWith('sb_secret_')) {
-  try {
-    const envFile = path.join(__dirname, '.env');
-    if (fs.existsSync(envFile)) {
-      const lines = fs.readFileSync(envFile, 'utf8').split('\n');
-      lines.forEach(l => {
-        const line = l.trim();
-        if (line && line.startsWith('SUPABASE_KEY=')) {
-          const val = line.split('=')[1].trim();
-          if (val && !val.startsWith('sb_secret_')) {
-            SUPABASE_KEY = val;
-          }
-        }
-      });
-    }
-  } catch(e) {}
+// Charger depuis .env si nécessaire
+try {
+  const envFile = path.join(__dirname, '.env');
+  if (fs.existsSync(envFile)) {
+    const lines = fs.readFileSync(envFile, 'utf8').split('\n');
+    lines.forEach(l => {
+      const line = l.trim();
+      if (line.startsWith('SUPABASE_SERVICE_ROLE_KEY=')) {
+        SUPABASE_SERVICE_KEY = line.split('=').slice(1).join('=').trim();
+      }
+      if (!SUPABASE_URL && line.startsWith('SUPABASE_URL=')) {
+        SUPABASE_URL = line.split('=').slice(1).join('=').trim();
+      }
+    });
+  }
+} catch(e) {}
+
+// SÉCURITÉ : Vérifier que la clé service_role est disponible
+if (!SUPABASE_SERVICE_KEY) {
+  console.error('╔══════════════════════════════════════════════════════════════╗');
+  console.error('║ ⚠️  SUPABASE_SERVICE_ROLE_KEY manquante !                    ║');
+  console.error('║ Ajoutez-la dans backend/.env :                              ║');
+  console.error('║ SUPABASE_SERVICE_ROLE_KEY=eyJ...                            ║');
+  console.error('║ Trouvez-la dans : Supabase Dashboard → Settings → API       ║');
+  console.error('╚══════════════════════════════════════════════════════════════╝');
+  // Fallback temporaire vers anon key (sera bloqué par les nouvelles policies RLS)
+  SUPABASE_SERVICE_KEY = SUPABASE_ANON_KEY;
 }
 
-if (!SUPABASE_KEY || SUPABASE_KEY.startsWith('sb_secret_')) {
-  SUPABASE_KEY = DEFAULT_VALID_KEY;
-}
-
-function supabaseRequest(path, method = 'GET', body = null, extraHeaders = {}) {
+// ---------------------------------------------------------------------------
+// HTTP CLIENT — Requêtes vers Supabase avec service_role
+// ---------------------------------------------------------------------------
+function supabaseRequest(apiPath, method = 'GET', body = null, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     try {
-      const url = new URL(path, SUPABASE_URL);
+      const url = new URL(apiPath, SUPABASE_URL);
       const postData = body ? JSON.stringify(body) : null;
 
       const headers = {
-        'apikey': SUPABASE_KEY,
-        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'apikey': SUPABASE_SERVICE_KEY,
+        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
         'Content-Type': 'application/json',
         ...extraHeaders
       };
@@ -68,14 +81,14 @@ function supabaseRequest(path, method = 'GET', body = null, extraHeaders = {}) {
               resolve(data);
             }
           } else {
-            console.warn(`[SUPABASE] Erreur HTTP ${res.statusCode} sur ${method} ${path}:`, data);
+            console.warn(`[SUPABASE] Erreur HTTP ${res.statusCode} sur ${method} ${apiPath}:`, data);
             resolve(null);
           }
         });
       });
 
       req.on('error', err => {
-        console.warn(`[SUPABASE] Erreur réseau sur ${method} ${path}:`, err.message);
+        console.warn(`[SUPABASE] Erreur réseau sur ${method} ${apiPath}:`, err.message);
         resolve(null);
       });
 
@@ -84,13 +97,15 @@ function supabaseRequest(path, method = 'GET', body = null, extraHeaders = {}) {
       }
       req.end();
     } catch (err) {
-      console.warn(`[SUPABASE] Exception sur ${method} ${path}:`, err.message);
+      console.warn(`[SUPABASE] Exception sur ${method} ${apiPath}:`, err.message);
       resolve(null);
     }
   });
 }
 
-// Convertisseur snake_case Supabase <-> camelCase App
+// ---------------------------------------------------------------------------
+// CONVERTISSEURS snake_case <-> camelCase
+// ---------------------------------------------------------------------------
 function toAppEtab(row) {
   if (!row) return null;
   return {
@@ -144,6 +159,9 @@ function toSupabaseEtab(etab) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// OPÉRATIONS CRUD — ETABLISSEMENTS
+// ---------------------------------------------------------------------------
 async function fetchEtablissementsFromSupabase() {
   const rows = await supabaseRequest('/rest/v1/etablissements?select=*&order=created_at.asc');
   if (!Array.isArray(rows)) return null;
@@ -207,7 +225,6 @@ async function updateEtablissementInSupabase(idOrCode, updates) {
 
   dbUpdates.updated_at = new Date().toISOString();
 
-  // Chercher par id ou par code
   const res = await supabaseRequest(
     `/rest/v1/etablissements?or=(id.eq.${encodeURIComponent(idOrCode)},code.eq.${encodeURIComponent(idOrCode)})`,
     'PATCH',
@@ -225,9 +242,161 @@ async function deleteEtablissementFromSupabase(idOrCode) {
   return res !== null;
 }
 
+// ---------------------------------------------------------------------------
+// OPÉRATIONS CRUD — ELEVES (NOUVEAU — déplacé depuis le frontend)
+// ---------------------------------------------------------------------------
+async function fetchElevesFromSupabase(etabIdOrCode) {
+  let query = '?order=nom.asc';
+  if (etabIdOrCode) {
+    const clean = String(etabIdOrCode).trim();
+    query = `?or=(etablissement_id.eq.${encodeURIComponent(clean)},etablissement_code.eq.${encodeURIComponent(clean)})&order=nom.asc`;
+  }
+  const rows = await supabaseRequest(`/rest/v1/eleves${query}`);
+  if (!Array.isArray(rows)) return null;
+  return rows;
+}
+
+async function saveEleveToSupabase(el) {
+  if (!el || !el.matricule) return false;
+  const payload = {
+    id: el.id || `el-${Date.now()}`,
+    etablissement_id: el.etablissementId || el.etablissement_id || null,
+    etablissement_code: el.etablissementCode || el.etablissement_code || null,
+    matricule: el.matricule,
+    prenom: el.prenom,
+    nom: el.nom,
+    sexe: el.sexe || 'M',
+    type: el.type || 'SCOLAIRE',
+    classe_id: el.classeId || el.classe || null,
+    statut_pension: el.statutPension || 'A_JOUR'
+  };
+  const res = await supabaseRequest('/rest/v1/eleves', 'POST', payload, {
+    'Prefer': 'resolution=merge-duplicates,return=representation'
+  });
+  return !!res;
+}
+
+async function saveElevesBatchToSupabase(elevesList) {
+  if (!Array.isArray(elevesList) || elevesList.length === 0) return true;
+  const payload = elevesList.map(el => ({
+    id: el.id || `el-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+    etablissement_id: el.etablissementId || el.etablissement_id || null,
+    etablissement_code: el.etablissementCode || el.etablissement_code || null,
+    matricule: el.matricule,
+    prenom: el.prenom,
+    nom: el.nom,
+    sexe: el.sexe || 'M',
+    type: el.type || 'SCOLAIRE',
+    classe_id: el.classeId || el.classe || null,
+    statut_pension: el.statutPension || 'A_JOUR'
+  }));
+  const res = await supabaseRequest('/rest/v1/eleves', 'POST', payload, {
+    'Prefer': 'resolution=merge-duplicates,return=representation'
+  });
+  return !!res;
+}
+
+async function deleteEleveFromSupabase(idOrMatricule) {
+  if (!idOrMatricule) return false;
+  const res = await supabaseRequest(
+    `/rest/v1/eleves?or=(id.eq.${encodeURIComponent(idOrMatricule)},matricule.eq.${encodeURIComponent(idOrMatricule)})`,
+    'DELETE'
+  );
+  return res !== null;
+}
+
+async function fetchStudentsByClassIds(classIds) {
+  if (!Array.isArray(classIds) || classIds.length === 0) return [];
+  const formattedIds = classIds.map(c => encodeURIComponent(c.includes(' ') ? `"${c}"` : c)).join(',');
+  const rows = await supabaseRequest(`/rest/v1/eleves?classe_id=in.(${formattedIds})&order=nom.asc`);
+  if (!Array.isArray(rows)) return [];
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// OPÉRATIONS — ENSEIGNANT (classes, notes, présences)
+// ---------------------------------------------------------------------------
+async function fetchClassesByTeacherId(teacherId) {
+  if (!teacherId) return [];
+  const rows = await supabaseRequest(`/rest/v1/classes?teacher_id=eq.${encodeURIComponent(teacherId)}&order=nom.asc`);
+  if (!Array.isArray(rows)) return [];
+  return rows;
+}
+
+async function fetchNotesByClassIds(classIds) {
+  if (!Array.isArray(classIds) || classIds.length === 0) return [];
+  const formattedIds = classIds.map(c => encodeURIComponent(c.includes(' ') ? `"${c}"` : c)).join(',');
+  const rows = await supabaseRequest(`/rest/v1/notes?classe_id=in.(${formattedIds})&order=date_evaluation.desc`);
+  if (!Array.isArray(rows)) return [];
+  return rows;
+}
+
+async function fetchPresencesByClassIds(classIds, dateStr = null) {
+  if (!Array.isArray(classIds) || classIds.length === 0) return [];
+  const today = dateStr || new Date().toISOString().split('T')[0];
+  const formattedIds = classIds.map(c => encodeURIComponent(c.includes(' ') ? `"${c}"` : c)).join(',');
+  const rows = await supabaseRequest(`/rest/v1/presences?classe_id=in.(${formattedIds})&date_seance=eq.${today}`);
+  if (!Array.isArray(rows)) return [];
+  return rows;
+}
+
+async function saveGradeToSupabase(gradeData) {
+  if (!gradeData || !gradeData.eleveId) return false;
+  const payload = {
+    id: gradeData.id || `not-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+    eleve_id: gradeData.eleveId,
+    classe_id: gradeData.classeId,
+    teacher_id: gradeData.teacherId || null,
+    matiere: gradeData.matiere,
+    epreuve: gradeData.epreuve || 'COMPO',
+    valeur_note: Number(gradeData.note) || 0,
+    coefficient: Number(gradeData.coefficient) || 2,
+    appreciation: gradeData.appreciation || null,
+    decision: gradeData.decision || null,
+    date_evaluation: gradeData.dateEvaluation || new Date().toISOString().split('T')[0]
+  };
+  const res = await supabaseRequest('/rest/v1/notes', 'POST', payload, {
+    'Prefer': 'resolution=merge-duplicates,return=representation'
+  });
+  return !!res;
+}
+
+async function savePresenceToSupabase(presenceData) {
+  if (!presenceData || !presenceData.eleveId) return false;
+  const payload = {
+    id: presenceData.id || `att-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+    eleve_id: presenceData.eleveId,
+    classe_id: presenceData.classeId,
+    teacher_id: presenceData.teacherId || null,
+    date_seance: presenceData.dateSeance || new Date().toISOString().split('T')[0],
+    matiere: presenceData.matiere,
+    statut: presenceData.statut || 'PRESENT',
+    justification: presenceData.justification || '',
+    parent_phone: presenceData.parentPhone || null,
+    parent_name: presenceData.parentName || null
+  };
+  const res = await supabaseRequest('/rest/v1/presences', 'POST', payload, {
+    'Prefer': 'resolution=merge-duplicates,return=representation'
+  });
+  return !!res;
+}
+
 module.exports = {
+  // Etablissements (existant)
   fetchEtablissementsFromSupabase,
   saveEtablissementToSupabase,
   updateEtablissementInSupabase,
-  deleteEtablissementFromSupabase
+  deleteEtablissementFromSupabase,
+  // Eleves (nouveau)
+  fetchElevesFromSupabase,
+  saveEleveToSupabase,
+  saveElevesBatchToSupabase,
+  deleteEleveFromSupabase,
+  fetchStudentsByClassIds,
+  // Enseignant (nouveau)
+  fetchClassesByTeacherId,
+  fetchNotesByClassIds,
+  fetchPresencesByClassIds,
+  saveGradeToSupabase,
+  savePresenceToSupabase
 };

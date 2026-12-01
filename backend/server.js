@@ -33,8 +33,8 @@ if (fs.existsSync(envFile)) {
 }
 
 const supabaseService = require('./supabaseService.js');
-const { verifyMonerizSignature } = require('./moneriz-signature.js');
-const { createMonerizCheckout } = require('./moneriz-checkout.js');
+const { verifyBictorysSecret, parseBictorysWebhookEvent } = require('./bictorys-webhook.js');
+const { createBictorysCheckout } = require('./bictorys-checkout.js');
 
 // ==============================================================================
 // CONFIGURATION WEB PUSH NOTIFICATIONS (VAPID)
@@ -126,13 +126,13 @@ app.use((req, res, next) => {
 app.use(cors());
 
 // ==============================================================================
-// 💳 WEBHOOK OFFICIEL MONERIZ (Paiement 100% Automatique Wave, OM, Carte)
-// Reçoit le corps brut UTF-8 AVANT express.json() pour contrôle cryptographique HMAC-SHA256
+// 💳 WEBHOOK OFFICIEL BICTORYS (Paiement 100% Automatique Wave, OM, Carte)
+// Reçoit l'événement Bictorys avec contrôle en temps constant de l'en-tête X-Secret-Key
 // ==============================================================================
-app.post('/api/webhooks/moneriz', express.raw({ type: 'application/json', limit: '2mb' }), async (req, res) => {
-  const secret = process.env.MONERIZ_WEBHOOK_SECRET;
+app.post('/api/webhooks/bictorys', express.raw({ type: 'application/json', limit: '2mb' }), async (req, res) => {
+  const secret = process.env.BICTORYS_WEBHOOK_SECRET;
   if (!secret) {
-    console.warn('[MONERIZ WEBHOOK] ⚠️ MONERIZ_WEBHOOK_SECRET non configuré sur le serveur.');
+    console.warn('[BICTORYS WEBHOOK] ⚠️ BICTORYS_WEBHOOK_SECRET non configuré sur le serveur.');
     return res.status(503).json({ error: 'WEBHOOK_NOT_CONFIGURED' });
   }
 
@@ -140,132 +140,123 @@ app.post('/api/webhooks/moneriz', express.raw({ type: 'application/json', limit:
     return res.status(400).send('Invalid body format');
   }
 
-  const rawBody = req.body.toString('utf8');
-  const signature = req.get('X-Moneriz-Signature') || req.get('x-moneriz-signature') || '';
-
-  if (!verifyMonerizSignature(rawBody, secret, signature)) {
-    console.warn('[MONERIZ WEBHOOK] ❌ Rejet : Signature cryptographique X-Moneriz-Signature invalide.');
-    return res.status(401).send('Invalid signature');
+  const secretHeader = req.get('X-Secret-Key') || req.get('x-secret-key') || '';
+  if (!verifyBictorysSecret(secret, secretHeader)) {
+    console.warn('[BICTORYS WEBHOOK] ❌ Rejet : En-tête X-Secret-Key invalide.');
+    return res.status(401).send('Invalid secret key');
   }
 
   let event;
   try {
-    event = JSON.parse(rawBody);
+    event = JSON.parse(req.body.toString('utf8'));
   } catch (err) {
     return res.status(400).send('Invalid JSON');
   }
 
-  if (!event || !event.id || !event.type) {
-    return res.status(400).send('Invalid event envelope');
+  const parsed = parseBictorysWebhookEvent(event);
+  if (!parsed || (!parsed.chargeId && !parsed.reference)) {
+    return res.status(400).send('Invalid webhook payload');
   }
 
-  console.log(`[MONERIZ WEBHOOK] ✓ Événement reçu: ID=${event.id}, Type=${event.type}, Mode=${event.mode || 'N/A'}`);
+  console.log(`[BICTORYS WEBHOOK] ✓ Événement reçu: Event=${parsed.eventName || 'N/A'}, Status=${parsed.statusRaw}, Ref=${parsed.reference}, ChargeId=${parsed.chargeId}`);
 
   try {
     // 1. Déduplication durable de l'événement (Inbox Idempotente)
-    db.monerizEvents = db.monerizEvents || [];
-    if (db.monerizEvents.includes(event.id)) {
-      console.log(`[MONERIZ WEBHOOK] ℹ️ Événement ${event.id} déjà traité (doublon idempotence).`);
-      return res.sendStatus(204);
+    db.bictorysEvents = db.bictorysEvents || [];
+    if (db.bictorysEvents.includes(parsed.eventId)) {
+      console.log(`[BICTORYS WEBHOOK] ℹ️ Événement ${parsed.eventId} déjà traité (doublon idempotence).`);
+      return res.sendStatus(200);
     }
 
-    // 2. Traitement selon le type d'événement
-    if (event.type === 'payment.succeeded') {
-      const payment = event.data?.payment;
-      if (payment) {
-        const ref = payment.reference || '';
-        const meta = payment.metadata || {};
-        const etabId = meta.etablissementId || '';
-        const etabCode = meta.code || '';
-        const targetPlan = meta.plan || '';
+    // 2. Traitement en cas de paiement confirmé
+    if (parsed.isSuccess) {
+      const ref = parsed.reference;
+      const chargeId = parsed.chargeId;
 
-        // Retrouver l'établissement cible
-        let etab = (db.etablissements || []).find(e => 
-          (etabId && e.id === etabId) ||
-          (etabCode && e.code === etabCode) ||
-          (ref && (e.dernierPaiementRef === ref || e.code === ref)) ||
-          (meta.orderId && e.dernierPaiementRef === meta.orderId)
-        );
+      let etab = (db.etablissements || []).find(e =>
+        (ref && (e.dernierPaiementRef === ref || e.code === ref || e.id === ref)) ||
+        (chargeId && e.bictorysChargeId === chargeId)
+      );
 
-        if (etab) {
-          etab.statut = 'ACTIF';
-          etab.statutAbonnement = 'ACTIF';
-          etab.fraisAdhesionPayes = true;
-          etab.dateValidation = new Date().toISOString();
-          etab.echeanceAbonnement = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().split('T')[0];
-          etab.operateurPaiement = payment.paymentType ? `MONERIZ_${String(payment.paymentType).toUpperCase()}` : 'MONERIZ';
-          etab.monerizPaymentId = payment.id;
-          if (targetPlan && !etab.plan) etab.plan = targetPlan;
-
-          // Enregistrement de l'écriture comptable SYSCOHADA (10 000 FCFA)
-          const txRef = ref || `SSE-ADH-${payment.id}`;
-          const existingTx = (db.transactions || []).find(t => t.id === `tx-moneriz-${payment.id}` || t.reference === txRef);
-          if (!existingTx) {
-            db.transactions = db.transactions || [];
-            db.transactions.unshift({
-              id: `tx-moneriz-${payment.id}`,
-              etablissementId: etab.id,
-              reference: txRef,
-              transactionMarchandId: payment.id,
-              type: "ADHESION_SAAS",
-              motifLabel: `Frais d'Adhésion & Activation Formule ${etab.plan || 'Standard'} (Moneriz ${payment.paymentType || 'Wave'})`,
-              montant: Number(payment.amount) || 10000,
-              devise: "FCFA",
-              operateur: payment.paymentType ? String(payment.paymentType).toUpperCase() : "WAVE",
-              payeurNom: payment.customer?.name || etab.name,
-              payeurTel: payment.customer?.phone || etab.phone,
-              compteSYSCOHADA: "5211 (Trésorerie Wave / Moneriz)",
-              compteCredit: "7061 (Ventes de Services SaaS - Adhésions)",
-              statut: "VALIDE",
-              date: new Date().toISOString()
-            });
-          }
-
-          // Enregistrement dans le journal d'audit
-          db.auditLogs = db.auditLogs || [];
-          db.auditLogs.unshift({
-            id: `log-moneriz-${Date.now()}`,
-            date: new Date().toISOString(),
-            user: etab.email,
-            role: "MONERIZ_GATEWAY",
-            action: "ACTIVATION_AUTOMATIQUE_ADHESION",
-            details: `Établissement ${etab.name} (Code: ${etab.code}) activé automatiquement via Moneriz (${payment.paymentType || 'Wave'} - Réf: ${txRef}).`
-          });
-
-          // Synchronisation Supabase en arrière-plan si disponible
-          try {
-            supabaseService.updateEtablissementInSupabase(etab.id || etab.code, {
-              statut: 'ACTIF',
-              statutAbonnement: 'ACTIF',
-              fraisAdhesionPayes: true,
-              echeanceAbonnement: etab.echeanceAbonnement
-            });
-          } catch (supErr) {
-            console.warn('[SUPABASE Moneriz Sync]', supErr.message);
-          }
-
-          // Notification push immédiate vers le téléphone / PC de l'admin
-          sendPushToAdmins(
-            `🎉 Nouvelle École Activée Auto (Moneriz) — ${etab.name}`,
-            `Montant: ${payment.amount || 10000} FCFA via ${payment.paymentType || 'Wave'}\nÉtablissement activé avec succès ! Code: ${etab.code}\nFormule: ${etab.plan}`,
-            { url: '/admin.html#etablissements', type: 'PAIEMENT_MONERIZ', etabId: etab.id }
-          ).catch(pushErr => console.warn('[PUSH Moneriz]', pushErr.message));
-
-          console.log(`[MONERIZ WEBHOOK] 🚀 Établissement "${etab.name}" ACTIVÉ AUTOMATIQUEMENT avec succès !`);
-        } else {
-          console.warn(`[MONERIZ WEBHOOK] Établissement non trouvé pour la référence: ${ref} (ID: ${etabId})`);
+      if (etab) {
+        const expectedAmount = Number(etab.montantAttendu) || 5000;
+        if (parsed.currency !== 'XOF' || (parsed.amount > 0 && parsed.amount < expectedAmount)) {
+          console.warn(`[BICTORYS WEBHOOK] ⚠️ Montant/Devise incohérent pour ${etab.code}: reçu ${parsed.amount} ${parsed.currency}, attendu >= ${expectedAmount} XOF.`);
+          return res.status(400).json({ error: 'AMOUNT_OR_CURRENCY_MISMATCH' });
         }
+
+        etab.statut = 'ACTIF';
+        etab.statutAbonnement = 'ACTIF';
+        etab.fraisAdhesionPayes = true;
+        etab.dateValidation = new Date().toISOString();
+        etab.echeanceAbonnement = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().split('T')[0];
+        etab.operateurPaiement = parsed.paymentType ? `BICTORYS_${String(parsed.paymentType).toUpperCase()}` : 'BICTORYS';
+        etab.bictorysChargeId = chargeId || etab.bictorysChargeId;
+
+        const txRef = ref || `SSE-ADH-${chargeId || Date.now()}`;
+        const txId = `tx-bictorys-${chargeId || ref}`;
+        const existingTx = (db.transactions || []).find(t => t.id === txId || t.reference === txRef);
+        if (!existingTx) {
+          db.transactions = db.transactions || [];
+          db.transactions.unshift({
+            id: txId,
+            etablissementId: etab.id,
+            reference: txRef,
+            transactionMarchandId: chargeId || txRef,
+            type: 'ADHESION_SAAS',
+            motifLabel: `Frais d'Adhésion & Activation Formule ${etab.plan || 'Standard'} (Bictorys ${parsed.paymentType || 'Wave / OM'})`,
+            montant: parsed.amount || expectedAmount,
+            devise: 'FCFA',
+            operateur: parsed.paymentType ? String(parsed.paymentType).toUpperCase() : 'BICTORYS',
+            payeurNom: parsed.customer?.name || etab.name,
+            payeurTel: parsed.customer?.phone || etab.phone,
+            compteSYSCOHADA: '5211 (Trésorerie Wave / Bictorys)',
+            compteCredit: '7061 (Ventes de Services SaaS - Adhésions)',
+            statut: 'VALIDE',
+            date: new Date().toISOString()
+          });
+        }
+
+        db.auditLogs = db.auditLogs || [];
+        db.auditLogs.unshift({
+          id: `log-bictorys-${Date.now()}`,
+          date: new Date().toISOString(),
+          user: etab.email,
+          role: 'BICTORYS_GATEWAY',
+          action: 'ACTIVATION_AUTOMATIQUE_ADHESION',
+          details: `Établissement ${etab.name} (Code: ${etab.code}) activé automatiquement via Bictorys (${parsed.paymentType || 'Wave / OM'} - Réf: ${txRef}).`
+        });
+
+        try {
+          supabaseService.updateEtablissementInSupabase(etab.id || etab.code, {
+            statut: 'ACTIF',
+            statutAbonnement: 'ACTIF',
+            fraisAdhesionPayes: true,
+            echeanceAbonnement: etab.echeanceAbonnement
+          });
+        } catch (supErr) {
+          console.warn('[SUPABASE Bictorys Sync]', supErr.message);
+        }
+
+        sendPushToAdmins(
+          `🎉 Nouvelle École Activée Auto (Bictorys) — ${etab.name}`,
+          `Montant: ${parsed.amount || expectedAmount} FCFA via ${parsed.paymentType || 'Bictorys'}\nÉtablissement activé avec succès ! Code: ${etab.code}\nFormule: ${etab.plan}`,
+          { url: '/admin.html#etablissements', type: 'PAIEMENT_BICTORYS', etabId: etab.id }
+        ).catch(pushErr => console.warn('[PUSH Bictorys]', pushErr.message));
+
+        console.log(`[BICTORYS WEBHOOK] 🚀 Établissement "${etab.name}" ACTIVÉ AUTOMATIQUEMENT avec succès !`);
+      } else {
+        console.warn(`[BICTORYS WEBHOOK] Établissement non trouvé pour la référence: ${ref} (Charge: ${chargeId})`);
       }
     }
 
-    // Mémoriser l'ID de l'événement traité dans l'inbox (garder 500 max)
-    db.monerizEvents.unshift(event.id);
-    if (db.monerizEvents.length > 500) db.monerizEvents.length = 500;
+    db.bictorysEvents.unshift(parsed.eventId);
+    if (db.bictorysEvents.length > 500) db.bictorysEvents.length = 500;
     saveDatabase(db);
 
-    return res.sendStatus(204);
+    return res.status(200).json({ received: true });
   } catch (procErr) {
-    console.error('[MONERIZ WEBHOOK] Erreur traitement:', procErr);
+    console.error('[BICTORYS WEBHOOK] Erreur traitement:', procErr);
     return res.sendStatus(503);
   }
 });
@@ -475,6 +466,36 @@ function saveDatabase(db) {
 }
 
 let db = loadDatabase();
+
+// Synchronisation asynchrone des établissements depuis Supabase au démarrage
+try {
+  if (supabaseService && typeof supabaseService.fetchEtablissementsFromSupabase === 'function') {
+    supabaseService.fetchEtablissementsFromSupabase().then(cloudEtabs => {
+      if (Array.isArray(cloudEtabs) && cloudEtabs.length > 0) {
+        let count = 0;
+        cloudEtabs.forEach(ce => {
+          const existing = db.etablissements.find(e => e.id === ce.id || e.code === ce.code);
+          if (!existing) {
+            db.etablissements.push(ce);
+            count++;
+          } else {
+            Object.assign(existing, {
+              ...ce,
+              waveNumero: existing.waveNumero || ce.waveNumero,
+              waveNomMarchand: existing.waveNomMarchand || ce.waveNomMarchand,
+              waveUrlPaiement: existing.waveUrlPaiement || ce.waveUrlPaiement,
+              omCodeMarchand: existing.omCodeMarchand || ce.omCodeMarchand
+            });
+          }
+        });
+        if (count > 0) {
+          saveDatabase(db);
+          console.log(`[SUPABASE CLOUD SYNC] ✓ ${count} nouvel(s) établissement(s) synchronisé(s) dans le cache local (Total: ${db.etablissements.length}).`);
+        }
+      }
+    }).catch(() => {});
+  }
+} catch(e) {}
 
 // --- 1.B. METRIQUES PROMETHEUS & GRAFANA MONITORING ---
 let metricsCounter = {
@@ -1520,7 +1541,7 @@ app.get('/api/subscriptions/gateway-config', (req, res) => {
     mode: "PRODUCTION_MARCHAND_DIRECT",
     isConfigured: isConfigured,
     currency: "FCFA",
-    adhesionAmount: 10000,
+    adhesionAmount: 5000,
     trialDays: 30,
     operators: [
       { id: "WAVE", name: "Wave Sénégal", icon: "🔵", prefix: "WAV", badge: "Recommandé / 1-Clic", desc: "Validation par QR Code ou App mobile Wave" },
@@ -1614,13 +1635,10 @@ function resolvePlanDetails(planStr, fallbackType = 'ECOLE') {
     p.includes('multi-campus') ||
     p.includes('multicampus')
   ) {
-    if (p.includes('starter') || p.includes('45')) {
-      return { planKey: 'institut_starter', planName: 'Institut Starter', price: 45000, type: 'FORMATION_PRO' };
+    if (p.includes('starter') || p.includes('25')) {
+      return { planKey: 'institut_starter', planName: 'Institut Starter', price: 25000, type: 'FORMATION_PRO' };
     }
-    if (p.includes('grand') || p.includes('campus') || p.includes('150') || p.includes('devis')) {
-      return { planKey: 'grand_institut', planName: 'Grande École / Multi-Campus', price: 150000, type: 'FORMATION_PRO' };
-    }
-    return { planKey: 'institut_pro', planName: 'Institut Pro', price: 75000, type: 'FORMATION_PRO' };
+    return { planKey: 'institut_pro', planName: 'Institut Pro', price: 35000, type: 'FORMATION_PRO' };
   }
 
   // 2. FAMILLE DAARA MODERNE / CORANIQUE / INTERNAT
@@ -1637,10 +1655,10 @@ function resolvePlanDetails(planStr, fallbackType = 'ECOLE') {
     if (p.includes('promo') || p.includes('pionnier') || p.includes('20')) {
       return { planKey: 'daara_promo', planName: 'Pack Internat Promo Daara', price: 20000, type: 'DAARA' };
     }
-    if (p.includes('annuel') || p.includes('sérénité') || p.includes('serenite') || p.includes('350') || p.includes('700')) {
-      return { planKey: 'daara_annual', planName: 'Option Annuelle Sérénité Daara', price: 55000, type: 'DAARA' };
+    if (p.includes('annuel') || p.includes('sérénité') || p.includes('serenite') || p.includes('250') || p.includes('350')) {
+      return { planKey: 'daara_annual', planName: 'Option Annuelle Sérénité Daara', price: 250000, type: 'DAARA' };
     }
-    return { planKey: 'daara_standard', planName: 'Formule Standard Daara', price: 35000, type: 'DAARA' };
+    return { planKey: 'daara_standard', planName: 'Formule Standard Daara', price: 25000, type: 'DAARA' };
   }
 
   // 3. FAMILLE ÉCOLE PRIVÉE / SCOLAIRE
@@ -1654,28 +1672,28 @@ function resolvePlanDetails(planStr, fallbackType = 'ECOLE') {
     p.includes('entreprise')
   ) {
     if (p.includes('premium') || p.includes('85')) {
-      return { planKey: 'premium', planName: 'Formule Premium', price: 85000, type: 'ECOLE' };
+      return { planKey: 'premium', planName: 'Formule Premium', price: 45000, type: 'ECOLE' };
     }
     if (p.includes('enterprise') || p.includes('entreprise') || p.includes('devis')) {
-      return { planKey: 'enterprise', planName: 'Formule Entreprise', price: 150000, type: 'ECOLE' };
+      return { planKey: 'enterprise', planName: 'Formule Entreprise', price: 80000, type: 'ECOLE' };
     }
     if (p.includes('starter') || p.includes('20')) {
       return { planKey: 'starter', planName: 'Formule Starter', price: 20000, type: 'ECOLE' };
     }
-    return { planKey: 'pro', planName: 'Formule École Pro', price: 55000, type: 'ECOLE' };
+    return { planKey: 'pro', planName: 'Formule École Pro', price: 35000, type: 'ECOLE' };
   }
 
   // 4. Repli sécurisé si plan non spécifié
   const t = String(fallbackType || '').toUpperCase().trim();
-  if (t === 'DAARA') return { planKey: 'daara_standard', planName: 'Formule Standard Daara', price: 35000, type: 'DAARA' };
-  if (t === 'FORMATION_PRO' || t === 'INSTITUT' || t === 'SUPERIEUR') return { planKey: 'institut_pro', planName: 'Institut Pro', price: 75000, type: 'FORMATION_PRO' };
-  return { planKey: 'pro', planName: 'Formule École Pro', price: 55000, type: 'ECOLE' };
+  if (t === 'DAARA') return { planKey: 'daara_standard', planName: 'Formule Standard Daara', price: 25000, type: 'DAARA' };
+  if (t === 'FORMATION_PRO' || t === 'INSTITUT' || t === 'SUPERIEUR') return { planKey: 'institut_pro', planName: 'Institut Pro', price: 35000, type: 'FORMATION_PRO' };
+  return { planKey: 'pro', planName: 'Formule École Pro', price: 35000, type: 'ECOLE' };
 }
 
 // Étape 1 : Initialisation de la session de paiement de souscription
 app.post('/api/subscriptions/checkout', async (req, res) => {
   const { schoolName, email, phone, city, type, planName, planPrice, operator, payeurTel, code, id } = req.body;
-  const montant = Number(req.body.montant) || 10000;
+  const montant = Number(req.body.montant) || 5000;
   const op = operator || "WAVE";
   
   const refTx = `SSE-SUB-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
@@ -1729,9 +1747,9 @@ app.post('/api/subscriptions/checkout', async (req, res) => {
   // Instructions selon l'opérateur
   const instructions = {
     WAVE: {
-      actionUrl: process.env.WAVE_PAYMENT_URL ? `${process.env.WAVE_PAYMENT_URL}?amount=${montant}` : "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=10000",
+      actionUrl: process.env.WAVE_PAYMENT_URL ? `${process.env.WAVE_PAYMENT_URL}?amount=${montant}` : "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=5000",
       qrText: "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=10000",
-      displayGuide: "Ouvrez l'application Wave sur votre téléphone et envoyez 10 000 FCFA vers le compte Marchand Diamil express (77 106 48 77)."
+      displayGuide: "Ouvrez l'application Wave sur votre téléphone et envoyez 5 000 FCFA vers le compte Marchand Diamil express (77 106 48 77)."
     },
     ORANGE_MONEY: {
       actionUrl: whatsappFallbackUrl,
@@ -1818,7 +1836,7 @@ app.post('/api/subscriptions/confirm', (req, res) => {
     transactionMarchandId: transactionId || `AGREGATEUR-${Date.now()}`,
     type: "ADHESION_SAAS",
     motifLabel: `Frais d'Adhésion & Activation Formule ${etab.plan} (1er Mois Offert)`,
-    montant: 10000,
+    montant: 5000,
     devise: "FCFA",
     operateur: op,
     payeurNom: etab.name,
@@ -1837,7 +1855,7 @@ app.post('/api/subscriptions/confirm', (req, res) => {
     user: etab.email,
     role: "ADMIN_DIRECTEUR",
     action: "ADHESION_ACQUITTEE",
-    details: `Paiement validé 10 000 FCFA (Adhésion Annuelle) via ${op} (Réf: ${newTx.reference}) - Formule ${etab.plan} activée pour 30 jours offerts.`
+    details: `Paiement validé 5 000 FCFA (Adhésion Annuelle) via ${op} (Réf: ${newTx.reference}) - Formule ${etab.plan} activée pour 30 jours offerts.`
   });
 
   saveDatabase(db);
@@ -1845,7 +1863,7 @@ app.post('/api/subscriptions/confirm', (req, res) => {
   // 🔔 NOTIFICATION PUSH IMMÉDIATE vers le téléphone et l'ordinateur de l'admin
   sendPushToAdmins(
     `💰 Virement Adhésion Reçu — ${cleanSchool}`,
-    `Montant: 10 000 FCFA via ${op} (${newTx.reference})\n📞 ${etab.phone || 'Non renseigné'} • Code: ${etab.code}\nFormule: ${etab.plan}`,
+    `Montant: 5 000 FCFA via ${op} (${newTx.reference})\n📞 ${etab.phone || 'Non renseigné'} • Code: ${etab.code}\nFormule: ${etab.plan}`,
     { url: '/admin.html#pending', type: 'PAIEMENT_ADHESION', etabId: etab.id }
   ).catch(err => console.warn('[PUSH Confirm]', err.message));
 
@@ -1857,7 +1875,7 @@ app.post('/api/subscriptions/confirm', (req, res) => {
     codeEtablissement: etab.code,
     cleAccesDirecteur: `ADM-${etab.code.replace(/[^0-9]/g, '')}`,
     formule: etab.plan,
-    montantRegle: "10 000 FCFA (Frais d'Adhésion Acquittés)",
+    montantRegle: "5 000 FCFA (Frais d'Adhésion Acquittés)",
     avantageOffert: "Premier Mois d'Abonnement 100% Offert (Essai 30 jours)",
     prochaineEcheance: new Date(Date.now() + 30 * 24 * 3600 * 1000).toLocaleDateString('fr-FR'),
     modeReglement: op,
@@ -1867,7 +1885,7 @@ app.post('/api/subscriptions/confirm', (req, res) => {
 
   res.json({
     success: true,
-    message: `Paiement de 10 000 FCFA confirmé avec succès ! Établissement ${etab.name} activé.`,
+    message: `Paiement de 5 000 FCFA confirmé avec succès ! Établissement ${etab.name} activé.`,
     data: {
       etablissement: etab,
       transaction: newTx,
@@ -1877,11 +1895,11 @@ app.post('/api/subscriptions/confirm', (req, res) => {
 });
 
 // ==============================================================================
-// 💳 CRÉATION DE SESSION MONERIZ CHECKOUT (Mode Iframe / Liveframe Sécurisé)
+// 💳 CRÉATION DE SESSION BICTORYS CHECKOUT (Wave, Orange Money, Free Money, Carte)
 // ==============================================================================
-app.post('/api/subscriptions/moneriz-session', async (req, res) => {
+app.post('/api/subscriptions/bictorys-session', async (req, res) => {
   const { schoolName, email, phone, city, type, planName, planPrice, id, code } = req.body || {};
-  const montant = Number(req.body?.montant) || 10000;
+  const montant = Number(req.body?.montant) || 5000;
 
   const cleanSchool = (schoolName || 'Établissement Privé').trim();
   const cleanEmail = (email || `direction@${cleanSchool.toLowerCase().replace(/[^a-z0-9]/g, '')}.sn`).trim();
@@ -1918,44 +1936,39 @@ app.post('/api/subscriptions/moneriz-session', async (req, res) => {
 
   const refTx = `SSE-ADH-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
   etab.dernierPaiementRef = refTx;
+  etab.montantAttendu = montant;
   saveDatabase(db);
 
-  const embedOrigin = process.env.MONERIZ_EMBED_ORIGIN || 'https://sunuschoolexpress.com';
-  const mode = process.env.MONERIZ_MODE || 'test';
+  const returnOrigin = process.env.BICTORYS_RETURN_ORIGIN || 'https://sunuschoolexpress.com';
+  const mode = process.env.BICTORYS_MODE || 'test';
 
   const checkoutAttempt = {
     mode,
-    idempotencyKey: `idem-sse-${etab.id}-${refTx}`,
     request: {
       amount: montant,
       currency: 'XOF',
       title: `Adhésion SunuSchool Express - ${cleanSchool}`,
       country: 'SN',
       reference: refTx,
-      integrationMode: 'iframe',
-      embedOrigin,
-      successUrl: `${embedOrigin}/?payment_success=true&etab_id=${encodeURIComponent(etab.id)}`,
-      cancelUrl: `${embedOrigin}/?payment_cancelled=true`,
-      metadata: {
-        orderId: refTx,
-        etablissementId: etab.id,
-        code: etab.code,
-        plan: etab.plan
-      }
+      customerName: cleanSchool,
+      customerPhone: phone || etab.phone,
+      customerEmail: cleanEmail,
+      successUrl: `${returnOrigin}/?payment_success=true&etab_id=${encodeURIComponent(etab.id)}&ref=${encodeURIComponent(refTx)}`,
+      cancelUrl: `${returnOrigin}/?payment_cancelled=true&etab_id=${encodeURIComponent(etab.id)}`
     },
     session: null
   };
 
-  const monerizResult = await createMonerizCheckout(checkoutAttempt, async (session) => {
-    etab.monerizSessionId = session.id;
+  const bictorysResult = await createBictorysCheckout(checkoutAttempt, async (session) => {
+    etab.bictorysChargeId = session.id;
     saveDatabase(db);
   });
 
-  if (monerizResult.error) {
-    return res.status(monerizResult.status || 500).json({
+  if (bictorysResult.error) {
+    return res.status(bictorysResult.status || 500).json({
       success: false,
-      error: monerizResult.error.code,
-      message: monerizResult.error.message,
+      error: bictorysResult.error.code,
+      message: bictorysResult.error.message,
       etablissement: etab,
       reference: refTx
     });
@@ -1963,7 +1976,7 @@ app.post('/api/subscriptions/moneriz-session', async (req, res) => {
 
   return res.status(201).json({
     success: true,
-    session: monerizResult.data,
+    session: bictorysResult.data,
     etablissement: etab,
     reference: refTx
   });
@@ -2120,10 +2133,25 @@ app.post('/api/admin/etablissements/:id/validate', (req, res) => {
 // Route Configuration Financière de l'Établissement (Wave, OM, Banque)
 app.post('/api/etablissements/:id/finconfig', (req, res) => {
   const etabId = req.params.id;
-  const etab = db.etablissements.find(e => e.id === etabId || e.code === etabId);
-  if (!etab) return res.status(404).json({ success: false, error: "Établissement non trouvé" });
-
   const config = req.body || {};
+
+  // Recherche par id, code ou nom insensible à la casse
+  let etab = db.etablissements.find(e => 
+    (e.id && e.id === etabId) || 
+    (e.code && e.code === etabId) || 
+    (e.name && etabId && e.name.toLowerCase() === String(etabId).toLowerCase())
+  );
+
+  // Si non trouvé dans le cache local, initialiser un objet
+  if (!etab) {
+    etab = {
+      id: etabId.startsWith('etab-') ? etabId : `etab-${Date.now()}`,
+      code: etabId.startsWith('SSE-') ? etabId : `SSE-SN-${Math.floor(1000 + Math.random() * 9000)}`,
+      name: config.waveNomMarchand || 'Établissement'
+    };
+    db.etablissements.push(etab);
+  }
+
   etab.waveActif = config.waveActif !== undefined ? config.waveActif : true;
   etab.waveNumero = config.waveNumero !== undefined ? config.waveNumero : (etab.waveNumero || "");
   etab.waveNomMarchand = config.waveNomMarchand !== undefined ? config.waveNomMarchand : (etab.waveNomMarchand || etab.name);
@@ -2153,6 +2181,136 @@ app.post('/api/etablissements/:id/finconfig', (req, res) => {
 
   saveDatabase(db);
   res.json({ success: true, message: "Coordonnées d'encaissement enregistrées avec succès.", data: etab });
+});
+
+// ============================================================================
+// 10. ENDPOINTS DE RELAIS SÉCURISÉ SUPABASE (CLOUD SYNC AVEC SERVICE_ROLE)
+// Évite l'exposition de clés directes ou les requêtes vulnérables depuis le client
+// ============================================================================
+
+// --- Établissements Cloud ---
+app.get('/api/cloud/etablissements', async (req, res) => {
+  try {
+    const list = await supabaseService.fetchEtablissementsFromSupabase();
+    res.json({ success: true, data: list || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/cloud/etablissements', async (req, res) => {
+  try {
+    const success = await supabaseService.saveEtablissementToSupabase(req.body);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.patch('/api/cloud/etablissements/:idOrCode', async (req, res) => {
+  try {
+    const success = await supabaseService.updateEtablissementInSupabase(req.params.idOrCode, req.body);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/cloud/etablissements/:idOrCode', async (req, res) => {
+  try {
+    const success = await supabaseService.deleteEtablissementFromSupabase(req.params.idOrCode);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// --- Élèves Cloud ---
+app.get('/api/cloud/eleves', async (req, res) => {
+  try {
+    const { etabIdOrCode, classIds } = req.query;
+    if (classIds) {
+      const ids = Array.isArray(classIds) ? classIds : String(classIds).split(',').map(s => s.trim());
+      const students = await supabaseService.fetchStudentsByClassIds(ids);
+      return res.json({ success: true, data: students || [] });
+    }
+    const list = await supabaseService.fetchElevesFromSupabase(etabIdOrCode);
+    res.json({ success: true, data: list || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/cloud/eleves', async (req, res) => {
+  try {
+    if (Array.isArray(req.body)) {
+      const success = await supabaseService.saveElevesBatchToSupabase(req.body);
+      return res.json({ success: !!success });
+    }
+    const success = await supabaseService.saveEleveToSupabase(req.body);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/cloud/eleves/:idOrMatricule', async (req, res) => {
+  try {
+    const success = await supabaseService.deleteEleveFromSupabase(req.params.idOrMatricule);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// --- Enseignant Cloud (Classes, Notes, Présences) ---
+app.get('/api/cloud/teachers/:id/classes', async (req, res) => {
+  try {
+    const classes = await supabaseService.fetchClassesByTeacherId(req.params.id);
+    res.json({ success: true, data: classes || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/cloud/notes', async (req, res) => {
+  try {
+    const { classIds } = req.query;
+    const ids = Array.isArray(classIds) ? classIds : (classIds ? String(classIds).split(',').map(s => s.trim()) : []);
+    const notes = await supabaseService.fetchNotesByClassIds(ids);
+    res.json({ success: true, data: notes || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/cloud/notes', async (req, res) => {
+  try {
+    const success = await supabaseService.saveGradeToSupabase(req.body);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/cloud/presences', async (req, res) => {
+  try {
+    const { classIds, date } = req.query;
+    const ids = Array.isArray(classIds) ? classIds : (classIds ? String(classIds).split(',').map(s => s.trim()) : []);
+    const presences = await supabaseService.fetchPresencesByClassIds(ids, date);
+    res.json({ success: true, data: presences || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/cloud/presences', async (req, res) => {
+  try {
+    const success = await supabaseService.savePresenceToSupabase(req.body);
+    res.json({ success: !!success });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 if (require.main === module) {

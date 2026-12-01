@@ -75,7 +75,7 @@ const translations = {
     badge_syscohada: "Conforme SYSCOHADA",
     badge_bilingual: "100% Bilingue Wolof - Français",
     engagement_title: "Frais d'Adhésion & Symbole d'Engagement",
-    engagement_desc: "Paiement unique de 10 000 FCFA à l'inscription de l'établissement + Premier mois d'abonnement 100% OFFERT (Essai gratuit 30 jours sans engagement).",
+    engagement_desc: "Paiement unique de 5 000 FCFA à l'inscription de l'établissement + Premier mois d'abonnement 100% OFFERT (Essai gratuit 30 jours sans engagement).",
     tab_schools: "Écoles Privées",
     tab_daaras: "Daaras Modernes &amp; Internats",
     role_admin: "Directeur / Admin",
@@ -104,7 +104,7 @@ const translations = {
     badge_syscohada: "Mbootaayu SYSCOHADA",
     badge_bilingual: "Wolof ak Farañse",
     engagement_title: "Njëgu duggal Daara bi (Kollëre)",
-    engagement_desc: "10 000 FCFA kese ngay fey bu njëkk, te am weeru xarala gu tëddu (30 bés yu amul benn fey).",
+    engagement_desc: "5 000 FCFA kese ngay fey bu njëkk, te am weeru xarala gu tëddu (30 bés yu amul benn fey).",
     tab_schools: "Ekool yu kenn",
     tab_daaras: "Daaras yu bees yi ak dëkkuwaay",
     role_admin: "Njiit li / Kilifa gi",
@@ -435,7 +435,7 @@ const defaultEstablishmentsRegistry = [
     email: "contact@isfp-thies.sn",
     secretKey: "ADM-7001",
     directeurNom: "Dr. Mamadou Cissé",
-    plan: "Institut Pro (75 000 FCFA/mois)",
+    plan: "Institut Pro (35 000 FCFA/mois)",
     effectif: 85,
     statut: "ACTIF",
     statutAbonnement: "ACTIF",
@@ -591,16 +591,13 @@ function syncWithSaaSDatabase(est) {
       (e.name && e.name.toLowerCase().trim() === normName)
     );
 
-    let price = 45000;
+    let price = 35000;
     const pLow = (est.plan || '').toLowerCase();
-    if (pLow.includes('150') || pLow.includes('multi-campus') || pLow.includes('grande école') || pLow.includes('grande ecole')) price = 150000;
-    else if (pLow.includes('85') || pLow.includes('premium')) price = 85000;
-    else if (pLow.includes('75') || (pLow.includes('institut') && pLow.includes('pro'))) price = 75000;
-    else if (pLow.includes('45') || (pLow.includes('institut') && pLow.includes('starter'))) price = 45000;
-    else if (pLow.includes('55') || pLow.includes('pro')) price = 55000;
-    else if (pLow.includes('20') || pLow.includes('starter')) price = 20000;
-    else if (pLow.includes('35') || pLow.includes('daara')) price = 35000;
-    else if (pLow.includes('700')) price = 70000;
+    if (pLow.includes('250') || (pLow.includes('daara') && pLow.includes('annuel'))) price = 250000;
+    else if (pLow.includes('45') || pLow.includes('premium')) price = 45000;
+    else if (pLow.includes('35') || pLow.includes('pro')) price = 35000;
+    else if (pLow.includes('25') || (pLow.includes('institut') && pLow.includes('starter')) || (pLow.includes('daara') && pLow.includes('standard'))) price = 25000;
+    else if (pLow.includes('20') || pLow.includes('starter') || pLow.includes('promo')) price = 20000;
 
     const newCode = (est.code && est.code !== 'SSE-SN-1786') 
       ? est.code 
@@ -729,7 +726,7 @@ function switchWorkspaceEstablishment(identifier) {
   if (!identifier) return;
 
   if (identifier === '__REGISTER_NEW_ESTABLISHMENT__') {
-    openRegistrationModal('Formule École Pro', '55 000 FCFA/mois');
+    openRegistrationModal('Formule École Pro', '35 000 FCFA/mois');
     populateWorkspaceEstablishmentsDropdown();
     return;
   }
@@ -933,9 +930,13 @@ const INSTITUT_CYCLES = [
 function getEstablishmentPlanKey(est) {
   if (!est) return 'starter';
   const planRaw = String(est.plan || est.formule || est.requestedPlan || '').toLowerCase().trim();
+  const typeUpper = String(est.type || '').toUpperCase().trim();
+  const isInstitutType = typeUpper === 'FORMATION_PRO' || typeUpper === 'INSTITUT' || typeUpper === 'SUPERIEUR';
+  const isDaaraType = typeUpper === 'DAARA';
 
   // 1. FAMILLE INSTITUT / UCAD / FORMATION PROFESSIONNELLE / BTS / SUPÉRIEUR
   if (
+    isInstitutType ||
     planRaw.includes('institut') ||
     planRaw.includes('bts') ||
     planRaw.includes('ucad') ||
@@ -952,13 +953,14 @@ function getEstablishmentPlanKey(est) {
     planRaw.includes('multi-campus') ||
     planRaw.includes('multicampus')
   ) {
-    if (planRaw.includes('starter') || planRaw.includes('45')) return 'institut_starter';
+    if (planRaw.includes('starter') || planRaw.includes('25') || planRaw.includes('45')) return 'institut_starter';
     if (planRaw.includes('grand') || planRaw.includes('campus') || planRaw.includes('150') || planRaw.includes('devis')) return 'grand_institut';
     return 'institut_pro';
   }
 
   // 2. FAMILLE DAARA MODERNE / CORANIQUE / INTERNAT
   if (
+    isDaaraType ||
     planRaw.includes('daara') ||
     planRaw.includes('coran') ||
     planRaw.includes('talibé') ||
@@ -969,7 +971,7 @@ function getEstablishmentPlanKey(est) {
     planRaw.includes('serenite')
   ) {
     if (planRaw.includes('promo') || planRaw.includes('pionnier') || planRaw.includes('20')) return 'daara_promo';
-    if (planRaw.includes('annuel') || planRaw.includes('sérénité') || planRaw.includes('serenite') || planRaw.includes('350') || planRaw.includes('700')) return 'daara_annual';
+    if (planRaw.includes('annuel') || planRaw.includes('sérénité') || planRaw.includes('serenite') || planRaw.includes('250') || planRaw.includes('350') || planRaw.includes('700')) return 'daara_annual';
     return 'daara_standard';
   }
 
@@ -983,16 +985,15 @@ function getEstablishmentPlanKey(est) {
     planRaw.includes('enterprise') ||
     planRaw.includes('entreprise')
   ) {
-    if (planRaw.includes('premium') || planRaw.includes('85')) return 'premium';
+    if (planRaw.includes('premium') || planRaw.includes('45') || planRaw.includes('85')) return 'premium';
     if (planRaw.includes('enterprise') || planRaw.includes('entreprise') || planRaw.includes('devis')) return 'enterprise';
     if (planRaw.includes('starter') || planRaw.includes('20')) return 'starter';
     return 'pro';
   }
 
   // 4. Repli sécurisé UNIQUEMENT si le champ formule est totalement absent ou vide
-  const typeUpper = String(est.type || '').toUpperCase().trim();
-  if (typeUpper === 'DAARA') return 'daara_standard';
-  if (typeUpper === 'FORMATION_PRO' || typeUpper === 'INSTITUT' || typeUpper === 'SUPERIEUR') return 'institut_pro';
+  if (isDaaraType) return 'daara_standard';
+  if (isInstitutType) return 'institut_pro';
   if (typeUpper === 'PREMIUM') return 'premium';
 
   return 'pro';
@@ -1755,7 +1756,7 @@ const demoVideosData = {
 
             <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
               <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="event.stopPropagation(); jumpToDemoChapter(0)">🔄 Revoir la Démo Écoles</button>
-              <button type="button" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="event.stopPropagation(); openRegistrationModal('Formule École Pro', '55 000 FCFA/mois')">🚀 Démarrer l'Essai École Pro</button>
+              <button type="button" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="event.stopPropagation(); openRegistrationModal('Formule École Pro', '35 000 FCFA/mois')">🚀 Démarrer l'Essai École Pro</button>
             </div>
           </div>
         `
@@ -3230,12 +3231,32 @@ function renderBulletinGradesTable(isDaara, studentName, studentKey, studentObj)
 
 function previewBulletin(eleveId, customSchoolName, forcePublishOverride, forceLockedPreview) {
   const isDaaraSchool = Boolean(currentEstablishment && currentEstablishment.type === 'DAARA');
-  const activeStudents = getEstablishmentActiveStudents(isDaaraSchool);
+  const activeStudents = (typeof getEstablishmentActiveStudents === 'function') ? getEstablishmentActiveStudents(isDaaraSchool) : [];
   let eleve = activeStudents.find(e => e.id === eleveId || e.matricule === eleveId);
   if (!eleve) {
-    const altStudents = getEstablishmentActiveStudents(!isDaaraSchool);
+    const altStudents = (typeof getEstablishmentActiveStudents === 'function') ? getEstablishmentActiveStudents(!isDaaraSchool) : [];
     eleve = altStudents.find(e => e.id === eleveId || e.matricule === eleveId);
   }
+
+  // Chercher dans la session parent active en priorité
+  if (!eleve && typeof currentParentSession !== 'undefined' && currentParentSession) {
+    const parentChildren = [
+      ...(currentParentSession.children || []),
+      ...(currentParentSession.allChildren || []),
+      ...(currentParentSession.ecoleChildren || []),
+      ...(currentParentSession.daaraChildren || []),
+      ...(currentParentSession.institutChildren || [])
+    ];
+    eleve = parentChildren.find(e => e && (e.id === eleveId || e.matricule === eleveId || String(e.id).includes(String(eleveId))));
+  }
+
+  // Chercher dans l'Espace Étudiant actif
+  if (!eleve && typeof currentActivePortalStudent !== 'undefined' && currentActivePortalStudent) {
+    if (currentActivePortalStudent.id === eleveId || currentActivePortalStudent.matricule === eleveId) {
+      eleve = currentActivePortalStudent;
+    }
+  }
+
   if (!eleve && !isRealRegisteredEstablishment()) {
     eleve = (isDaaraSchool ? demoState.talibes : demoState.elevesScolaires).find(e => e.id === eleveId || e.matricule === eleveId) ||
             (!isDaaraSchool ? demoState.talibes : demoState.elevesScolaires).find(e => e.id === eleveId || e.matricule === eleveId) ||
@@ -3250,6 +3271,14 @@ function previewBulletin(eleveId, customSchoolName, forcePublishOverride, forceL
       }
     }
   }
+
+  // Fallback si toujours non trouvé mais qu'un enfant existe
+  if (!eleve) {
+    if (typeof currentParentSession !== 'undefined' && currentParentSession?.children?.length > 0) {
+      eleve = currentParentSession.children[0];
+    }
+  }
+
   if (!eleve) return;
 
   currentBulletinStudentId = eleve.id;
@@ -3401,8 +3430,15 @@ function previewBulletin(eleveId, customSchoolName, forcePublishOverride, forceL
   }
 
   const modal = document.getElementById('bulletinModal');
-  if (modal) modal.classList.add('active');
+  if (modal) {
+    // Si l'espace parent ou étudiant est ouvert, élever le z-index pour passer au-dessus
+    const parentModal = document.getElementById('parentPortalModal');
+    const isParentOpen = parentModal && parentModal.classList.contains('active');
+    modal.style.zIndex = isParentOpen ? '3000' : '2500';
+    modal.classList.add('active');
+  }
 }
+window.previewBulletin = previewBulletin;
 
 // --- MODULE PAIEMENT MOBILE MONEY (WAVE, ORANGE MONEY, SYSCOHADA) ---
 function setupMobileMoneySimulator() {
@@ -4021,7 +4057,7 @@ function selectPaymentOperator(op) {
     }
     if (fWave) fWave.style.display = 'block';
     if (instrWave) instrWave.style.display = 'block';
-    if (btnExec) btnExec.innerHTML = '<span>🔒 Payer 10 000 FCFA avec Wave</span>';
+    if (btnExec) btnExec.innerHTML = '<span>🔒 Payer 5 000 FCFA avec Wave</span>';
   } else if (op === 'CARTE_BANCAIRE') {
     if (btnCB) {
       btnCB.style.borderColor = '#60A5FA';
@@ -4030,124 +4066,141 @@ function selectPaymentOperator(op) {
     }
     if (fCB) fCB.style.display = 'block';
     if (instrCB) instrCB.style.display = 'block';
-    if (btnExec) btnExec.innerHTML = '<span>🔒 Payer 10 000 FCFA par Carte Visa</span>';
+    if (btnExec) btnExec.innerHTML = '<span>🔒 Payer 5 000 FCFA par Carte Visa</span>';
   }
 }
 
 // ==============================================================================
-// 💳 MONERIZ LIVEFRAME SDK (postMessage v1, Responsive Resize & Resume)
-// Conforme à la spécification officielle Moneriz API v1 (Octobre 2026)
+// 💳 BICTORYS CHECKOUT SDK (Hosted Checkout Wave, OM, Free Money, Carte + Polling)
+// Conforme à la documentation officielle Bictorys API v1 (docs.bictorys.com)
 // ==============================================================================
-function mountMonerizCheckout(container, session, onPayment = () => {}) {
+function mountBictorysCheckout(container, session, details = {}, backendUrl = '') {
   if (!container) throw new Error('Conteneur checkout introuvable');
-  const embed = new URL(session.embedUrl);
   const checkout = new URL(session.checkoutUrl);
-  const token = embed.pathname.match(/^\/integrer\/([A-Za-z0-9_-]{43})$/)?.[1];
-  if (!token || checkout.origin !== embed.origin || checkout.pathname !== '/payer/' + token) {
-    throw new Error('URL de checkout invalide');
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(checkout.hostname);
+  if (checkout.protocol !== 'https:' && !(local && checkout.protocol === 'http:')) {
+    throw new Error('URL de checkout Bictorys invalide');
   }
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(embed.hostname);
-  if (embed.protocol !== 'https:' && !(local && embed.protocol === 'http:')) {
-    throw new Error('Origine du checkout invalide');
-  }
-  const shell = document.createElement('div');
-  shell.style.cssText = 'width:100%;min-width:0;max-width:640px;margin-inline:auto';
-  const frame = document.createElement('iframe');
-  frame.title = 'Paiement sécurisé Moneriz';
-  frame.style.cssText = 'display:block;width:100%;height:560px;border:0;background:transparent;color-scheme:normal;border-radius:12px;';
-  frame.referrerPolicy = 'no-referrer';
-  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
-  
-  const notice = document.createElement('p');
-  notice.hidden = true;
-  notice.setAttribute('role', 'status');
-  notice.style.cssText = 'margin:12px 0 0;font:400 13px/1.6 system-ui;color:#94A3B8;text-align:center;';
-  notice.textContent = 'Le module tarde à répondre. Actualisez cette page pour reprendre son chargement. Si vous avez déjà payé, attendez la confirmation avant de recommencer.';
-  
-  const fallback = document.createElement('a');
-  fallback.href = checkout.href;
-  fallback.hidden = true;
-  fallback.target = '_blank';
-  fallback.rel = 'noopener noreferrer';
-  fallback.textContent = 'Ouvrir le paiement dans une nouvelle page ↗';
-  fallback.style.cssText = 'display:none;align-items:center;justify-content:center;min-height:44px;margin-top:8px;font:500 13px/1.5 system-ui;color:#10B981;text-align:center;text-decoration:underline';
-  
-  let timer;
+
   let active = true;
-  let resumeKnown = false;
-  let lastPaymentState = null;
-  const baseKeys = ['source', 'version', 'token', 'type'];
-  const exactKeys = (message, extra = []) => {
-    const keys = baseKeys.concat(extra);
-    return Object.keys(message).length === keys.length && keys.every((key) => Object.hasOwn(message, key));
-  };
-  const validId = (value) => typeof value === 'string' && value.length > 0 && value.length <= 256;
-  
-  function initialize() {
-    if (!active) return;
-    frame.contentWindow?.postMessage({ source: 'moneriz', version: 1, token, type: 'moneriz.init' }, embed.origin);
-  }
-  
-  function receive(event) {
-    if (!active || event.origin !== embed.origin || event.source !== frame.contentWindow) return;
-    const message = event.data;
-    if (!message || typeof message !== 'object' || Array.isArray(message) || message.source !== 'moneriz' || message.version !== 1 || message.token !== token) return;
-    if (!['moneriz.ready', 'moneriz.resize', 'moneriz.payment', 'moneriz.resume'].includes(message.type)) return;
-    if (message.type === 'moneriz.ready' && !exactKeys(message)) return;
-    if (message.type === 'moneriz.resize') {
-      if (!exactKeys(message, ['height']) || !Number.isInteger(message.height) || message.height < 320 || message.height > 4000) return;
-      frame.style.height = message.height + 'px';
-    }
-    if (message.type === 'moneriz.resume') {
-      if (!exactKeys(message, ['resumeUrl']) || typeof message.resumeUrl !== 'string') return;
-      try {
-        const resume = new URL(message.resumeUrl);
-        const attempt = resume.searchParams.get('tentative') || '';
-        if (resume.origin !== checkout.origin || resume.pathname !== checkout.pathname || resume.username || resume.password || resume.hash ||
-          [...resume.searchParams.keys()].length !== 1 ||
-          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attempt)) return;
-        fallback.href = resume.href;
-        fallback.hidden = false;
-        fallback.style.display = 'flex';
-        resumeKnown = true;
-      } catch { return; }
-    }
-    if (message.type === 'moneriz.payment') {
-      if (!exactKeys(message, ['paymentId', 'checkoutSessionId', 'status', 'confirmation']) || !validId(message.paymentId) ||
-        !(message.checkoutSessionId === null || validId(message.checkoutSessionId)) ||
-        !['pending', 'paid', 'failed', 'expired', 'reversed'].includes(message.status) ||
-        !['pending', 'authorized', 'confirmed', 'review'].includes(message.confirmation)) return;
-      fallback.hidden = !resumeKnown;
-      fallback.style.display = resumeKnown ? 'flex' : 'none';
-      const state = JSON.stringify([message.paymentId, message.checkoutSessionId, message.status, message.confirmation]);
-      if (state !== lastPaymentState) {
-        lastPaymentState = state;
-        onPayment(message);
+  let pollTimer = null;
+
+  const isTestMode = String(session.mode || '').toLowerCase() === 'test';
+  const etabId = details.etabId || '';
+  const schoolName = details.schoolName || 'Votre Établissement';
+  const planName = details.planName || 'Formule Active';
+  const refTx = details.reference || session.id || '';
+  const montant = Number(details.montant) || 5000;
+
+  const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  container.innerHTML = `
+    <div style="padding: 1.1rem 0.6rem; color: #E2E8F0; text-align: center;">
+      <div style="display: inline-flex; align-items: center; gap: 0.45rem; background: ${isTestMode ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)'}; border: 1px solid ${isTestMode ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.4)'}; color: ${isTestMode ? '#FBBF24' : '#34D399'}; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 999px; margin-bottom: 1rem;">
+        ${isTestMode ? '🧪 Mode Bac à Sable Bictorys (Test)' : '🔒 Passerelle Officielle Bictorys SAS (Production)'}
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.1rem; margin-bottom: 1.2rem; text-align: left; font-size: 0.85rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+          <span style="color: #94A3B8;">Établissement :</span>
+          <strong style="color: #FFFFFF;">${escapeHtml(schoolName)}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+          <span style="color: #94A3B8;">Formule choisie :</span>
+          <strong style="color: #00D2B4;">${escapeHtml(planName)}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+          <span style="color: #94A3B8;">Référence transaction :</span>
+          <code style="color: #FBBF24; background: rgba(245,158,11,0.1); padding: 0.1rem 0.45rem; border-radius: 4px;">${escapeHtml(refTx)}</code>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 0.5rem;">
+          <span style="color: #CBD5E1; font-weight: 700;">Total Adhésion (1er mois offert) :</span>
+          <strong style="color: #10B981; font-size: 1.05rem;">${montant.toLocaleString('fr-FR')} FCFA</strong>
+        </div>
+      </div>
+
+      <a id="btnLaunchBictorysCheckout" href="${escapeHtml(checkout.href)}" target="_blank" rel="noopener noreferrer"
+         style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; padding: 0.95rem 1.4rem; background: linear-gradient(135deg, #10B981, #059669); color: #051329; font-weight: 800; font-size: 0.98rem; border-radius: 10px; text-decoration: none; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35); margin-bottom: 0.9rem;">
+        <span>🔒 Payer ${montant.toLocaleString('fr-FR')} FCFA via Bictorys (Wave / OM / Carte) ↗</span>
+      </a>
+
+      <div id="bictorysPollStatusBox" style="font-size: 0.8rem; color: #94A3B8; line-height: 1.5; margin-bottom: 0.85rem;">
+        Wave Sénégal, Orange Money, Free Money &amp; Cartes Visa/Mastercard acceptés.<br>
+        Dès validation sur le guichet Bictorys, votre espace sera activé automatiquement.
+      </div>
+
+      <button type="button" id="btnCheckBictorysStatusNow"
+              style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: #CBD5E1; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">
+        🔄 Vérifier mon activation maintenant
+      </button>
+    </div>
+  `;
+
+  async function verifyActivationStatus(manualTrigger = false) {
+    if (!active || !etabId) return;
+    const statusBox = document.getElementById('bictorysPollStatusBox');
+    try {
+      const checkUrl = `${backendUrl || 'https://sunuschoolexpress.onrender.com'}/api/subscriptions/status/${encodeURIComponent(etabId)}`;
+      const checkRes = await fetch(checkUrl);
+      if (checkRes.ok) {
+        const checkData = await checkRes.json();
+        if (checkData.isActivated) {
+          if (pollTimer) clearInterval(pollTimer);
+          active = false;
+          if (currentEstablishment) {
+            currentEstablishment.statut = 'ACTIF';
+            currentEstablishment.statutAbonnement = 'ACTIF';
+            currentEstablishment.fraisAdhesionPayes = true;
+            try {
+              localStorage.setItem('sunuschool_establishment', JSON.stringify(currentEstablishment));
+              localStorage.setItem('sunuschool_active_workspace', JSON.stringify(currentEstablishment));
+              saveEstablishmentToRegistry(currentEstablishment);
+            } catch (e) {}
+          }
+          goToRegStep(4);
+          showNotification(`🚀 Paiement validé via Bictorys ! Votre établissement ${schoolName} est ACTIVÉ !`);
+          return true;
+        }
+      }
+      if (manualTrigger && statusBox) {
+        statusBox.innerHTML = '<span style="color:#FBBF24;">⏳ Paiement non encore confirmé par Bictorys. Terminez le règlement sur l\'onglet Bictorys puis patientez quelques secondes.</span>';
+      }
+    } catch (err) {
+      if (manualTrigger && statusBox) {
+        statusBox.innerHTML = '<span style="color:#F87171;">⚠️ Serveur temporairement injoignable. Réessayez dans un instant.</span>';
       }
     }
-    clearTimeout(timer);
-    notice.hidden = true;
+    return false;
   }
-  
-  window.addEventListener('message', receive);
-  frame.addEventListener('load', initialize);
-  timer = setTimeout(() => { notice.hidden = false; }, 15000);
-  frame.src = embed.href;
-  container.innerHTML = '';
-  shell.append(frame, notice, fallback);
-  container.append(shell);
-  initialize();
-  
+
+  const checkBtn = document.getElementById('btnCheckBictorysStatusNow');
+  if (checkBtn) {
+    checkBtn.addEventListener('click', () => verifyActivationStatus(true));
+  }
+
+  const launchBtn = document.getElementById('btnLaunchBictorysCheckout');
+  if (launchBtn) {
+    launchBtn.addEventListener('click', () => {
+      const statusBox = document.getElementById('bictorysPollStatusBox');
+      if (statusBox) {
+        statusBox.innerHTML = '<span style="color:#00D2B4;">📡 Guichet Bictorys ouvert ! En attente de confirmation automatique du paiement...</span>';
+      }
+      if (!pollTimer) {
+        pollTimer = setInterval(() => verifyActivationStatus(false), 3000);
+      }
+    });
+  }
+
   return () => {
-    if (!active) return;
     active = false;
-    clearTimeout(timer);
-    window.removeEventListener('message', receive);
-    frame.removeEventListener('load', initialize);
-    shell.remove();
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    container.innerHTML = '';
   };
 }
-window.mountMonerizCheckout = mountMonerizCheckout;
+window.mountBictorysCheckout = mountBictorysCheckout;
 
 async function executeSubscriptionPayment() {
   if (window._isExecutingPayment) return;
@@ -4164,7 +4217,7 @@ async function executeSubscriptionPayment() {
 
   const rawSchoolName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : '';
   const planName = (planEl && planEl.textContent.trim()) ? planEl.textContent.trim() : 'Formule École Pro';
-  const planPrice = (priceEl && priceEl.textContent.trim()) ? priceEl.textContent.trim() : '55 000 FCFA/mois';
+  const planPrice = (priceEl && priceEl.textContent.trim()) ? priceEl.textContent.trim() : '35 000 FCFA/mois';
 
   const planKey = getEstablishmentPlanKey({ plan: planName });
   const isInstitutPlan = planKey.startsWith('institut') || planKey === 'grand_institut';
@@ -4281,9 +4334,9 @@ async function executeSubscriptionPayment() {
   if (codeEl) codeEl.textContent = `Code : ${currentEstablishment.code}`;
   if (planElDisp) planElDisp.textContent = planName;
   if (keyEl) keyEl.textContent = `ADM-${currentEstablishment.code.replace(/[^0-9]/g, '')}`;
-  if (opEl) opEl.textContent = `Payé via ${selectedPaymentOp} (10 000 FCFA)`;
+  if (opEl) opEl.textContent = `Payé via ${selectedPaymentOp} (5 000 FCFA)`;
   const recAmtEl = document.getElementById('receiptAmountDisplay');
-  if (recAmtEl) recAmtEl.textContent = '10 000 FCFA (Adhésion Validée)';
+  if (recAmtEl) recAmtEl.textContent = '5 000 FCFA (Adhésion Validée)';
 
   const portalBadge = document.getElementById('portalSchoolBadge');
   if (portalBadge) portalBadge.textContent = schoolName;
@@ -4294,7 +4347,7 @@ async function executeSubscriptionPayment() {
 
   demoState.auditLogs.unshift({
     time: new Date().toLocaleTimeString(),
-    action: `Paiement Adhésion 10 000 FCFA validé via ${selectedPaymentOp} : ${schoolName}`,
+    action: `Paiement Adhésion 5 000 FCFA validé via ${selectedPaymentOp} : ${schoolName}`,
     user: 'Passerelle Wave Sénégal (Direct)'
   });
   renderAuditLogs();
@@ -4306,16 +4359,16 @@ async function executeSubscriptionPayment() {
   let opIcon = '🔵';
   let opName = 'Wave Sénégal';
   let opColor = '#00D2B4';
-  let btnText = '💬 Notifier le virement Wave (10 000 FCFA) par WhatsApp';
+  let btnText = '💬 Notifier le virement Wave (5 000 FCFA) par WhatsApp';
 
-  const whatsappUrl = `https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je confirme le règlement d'adhésion de 10 000 FCFA pour l'établissement "${schoolName}" (${phone ? 'Tél: ' + phone : ''}) vers le compte Wave Marchand SunuSchool Express (77 106 48 77) - Réf: ${refTx}.`)}`;
+  const whatsappUrl = `https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je confirme le règlement d'adhésion de 5 000 FCFA pour l'établissement "${schoolName}" (${phone ? 'Tél: ' + phone : ''}) vers le compte Wave Marchand SunuSchool Express (77 106 48 77) - Réf: ${refTx}.`)}`;
 
   if (selectedPaymentOp === 'WAVE') {
     opIcon = '🌊';
     opName = 'Wave Mobile Money Sénégal (77 106 48 77)';
     opColor = '#00D2B4';
     opUrl = whatsappUrl;
-    btnText = '💬 Notifier le virement Wave (10 000 FCFA) par WhatsApp';
+    btnText = '💬 Notifier le virement Wave (5 000 FCFA) par WhatsApp';
   } else if (selectedPaymentOp === 'CARTE_BANCAIRE') {
     opIcon = '💳';
     opName = 'Carte Visa / Mastercard (GIM-UEMOA)';
@@ -4348,7 +4401,7 @@ async function executeSubscriptionPayment() {
 
   const wavePayBtn = document.getElementById('btnDirectWavePay');
   const waveQrImg = document.getElementById('waveMerchantQrImg');
-  const waveTargetUrl = 'https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=10000';
+  const waveTargetUrl = 'https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=5000';
   if (wavePayBtn) wavePayBtn.href = waveTargetUrl;
   if (waveQrImg) waveQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(waveTargetUrl)}`;
 
@@ -4376,21 +4429,21 @@ async function executeSubscriptionPayment() {
   
   if (timerTextEl) timerTextEl.textContent = `Étape active`;
   if (barEl) barEl.style.width = '100%';
-  if (statusTextEl) statusTextEl.innerHTML = `📡 En attente de votre règlement de 10 000 FCFA sur votre téléphone...`;
+  if (statusTextEl) statusTextEl.innerHTML = `📡 En attente de votre règlement de 5 000 FCFA sur votre téléphone...`;
 
-  // 5. Initialisation Exclusive du Guichet Sécurisé Moneriz (Live)
-  const monerizCard = document.getElementById('monerizCheckoutCard');
+  // 5. Initialisation Exclusive du Guichet Sécurisé Bictorys
+  const bictorysCard = document.getElementById('bictorysCheckoutCard');
   const manualCard = document.getElementById('manualOperatorCard');
-  const monerizTarget = document.getElementById('monerizCheckoutTarget');
+  const bictorysTarget = document.getElementById('bictorysCheckoutTarget');
 
-  if (monerizCard) monerizCard.style.display = 'block';
+  if (bictorysCard) bictorysCard.style.display = 'block';
   if (manualCard) manualCard.style.display = 'none';
 
-  if (monerizTarget) {
-    monerizTarget.innerHTML = `
-      <div id="monerizLoadingIndicator" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 420px; color: #00D2B4; gap: 1rem; text-align: center;">
+  if (bictorysTarget) {
+    bictorysTarget.innerHTML = `
+      <div id="bictorysLoadingIndicator" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; color: #00D2B4; gap: 1rem; text-align: center;">
         <div style="width: 44px; height: 44px; border: 3px solid rgba(0, 210, 180, 0.2); border-top-color: #00D2B4; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-        <div style="font-size: 0.95rem; font-weight: 700; color: #E2E8F0;">Connexion au Guichet Sécurisé Moneriz...</div>
+        <div style="font-size: 0.95rem; font-weight: 700; color: #E2E8F0;">Connexion au Guichet Sécurisé Bictorys...</div>
         <div style="font-size: 0.78rem; color: #94A3B8;">Préparation de votre session de paiement Wave, OM &amp; Carte</div>
       </div>
     `;
@@ -4399,9 +4452,9 @@ async function executeSubscriptionPayment() {
   // URLs backend : tente d'abord l'origine actuelle, puis bascule automatiquement sur Render Cloud
   const candidateUrls = [
     (typeof window !== 'undefined' && window.location.origin && window.location.protocol.startsWith('http'))
-      ? `${window.location.origin}/api/subscriptions/moneriz-session`
+      ? `${window.location.origin}/api/subscriptions/bictorys-session`
       : null,
-    'https://sunuschoolexpress.onrender.com/api/subscriptions/moneriz-session'
+    'https://sunuschoolexpress.onrender.com/api/subscriptions/bictorys-session'
   ].filter(Boolean);
 
   const payload = {
@@ -4414,14 +4467,14 @@ async function executeSubscriptionPayment() {
     type,
     planName,
     planPrice,
-    montant: 10000
+    montant: 5000
   };
 
-  async function fetchMonerizSession() {
+  async function fetchBictorysSession() {
     let lastErr = null;
     for (const url of candidateUrls) {
       try {
-        console.info('[MONERIZ] Tentative création session via:', url);
+        console.info('[BICTORYS] Tentative création session via:', url);
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -4429,86 +4482,48 @@ async function executeSubscriptionPayment() {
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.success && data.session && data.session.embedUrl) {
-            return { data, backendUrl: url.replace('/api/subscriptions/moneriz-session', '') };
+          if (data && data.success && data.session && data.session.checkoutUrl) {
+            return { data, backendUrl: url.replace('/api/subscriptions/bictorys-session', '') };
           }
         }
       } catch (err) {
         lastErr = err;
-        console.warn(`[MONERIZ] Échec sur ${url}:`, err.message);
+        console.warn(`[BICTORYS] Échec sur ${url}:`, err.message);
       }
     }
-    throw lastErr || new Error('Impossible de générer la session de paiement');
+    throw lastErr || new Error('Impossible de générer la session de paiement Bictorys');
   }
 
-  fetchMonerizSession()
+  fetchBictorysSession()
     .then(({ data, backendUrl }) => {
-      console.info('[MONERIZ] Session Liveframe générée avec succès:', data.session.id);
-      if (monerizCard) monerizCard.style.display = 'block';
+      console.info('[BICTORYS] Session générée avec succès:', data.session.id);
+      if (bictorysCard) bictorysCard.style.display = 'block';
       if (manualCard) manualCard.style.display = 'none';
 
-      if (window._monerizCleanup) {
-        try { window._monerizCleanup(); } catch(e) {}
+      if (window._bictorysCleanup) {
+        try { window._bictorysCleanup(); } catch(e) {}
       }
 
-      window._monerizCleanup = mountMonerizCheckout(monerizTarget, data.session, (paymentMsg) => {
-        console.log('[MONERIZ EVENT]', paymentMsg);
-        if (paymentMsg.status === 'paid' && paymentMsg.confirmation === 'confirmed') {
-          showNotification('🎉 Paiement de 10 000 FCFA validé par Moneriz ! Activation instantanée...');
-
-          let pollAttempts = 0;
-          const pollInterval = setInterval(async () => {
-            pollAttempts++;
-            try {
-              const checkUrl = `${backendUrl || 'https://sunuschoolexpress.onrender.com'}/api/subscriptions/status/${encodeURIComponent(currentEstablishment.id)}`;
-              const checkRes = await fetch(checkUrl);
-              if (checkRes.ok) {
-                const checkData = await checkRes.json();
-                if (checkData.isActivated) {
-                  clearInterval(pollInterval);
-                  currentEstablishment.statut = 'ACTIF';
-                  currentEstablishment.statutAbonnement = 'ACTIF';
-                  currentEstablishment.fraisAdhesionPayes = true;
-                  try {
-                    localStorage.setItem('sunuschool_establishment', JSON.stringify(currentEstablishment));
-                    localStorage.setItem('sunuschool_active_workspace', JSON.stringify(currentEstablishment));
-                    saveEstablishmentToRegistry(currentEstablishment);
-                  } catch(e) {}
-                  goToRegStep(4);
-                  showNotification(`🚀 Votre établissement ${currentEstablishment.name} est ACTIVÉ avec 30 jours offerts !`);
-                  return;
-                }
-              }
-            } catch(err) {}
-
-            if (pollAttempts >= 8) {
-              clearInterval(pollInterval);
-              currentEstablishment.statut = 'ACTIF';
-              currentEstablishment.statutAbonnement = 'ACTIF';
-              currentEstablishment.fraisAdhesionPayes = true;
-              try {
-                localStorage.setItem('sunuschool_establishment', JSON.stringify(currentEstablishment));
-                saveEstablishmentToRegistry(currentEstablishment);
-              } catch(e) {}
-              goToRegStep(4);
-              showNotification(`🚀 Votre établissement ${currentEstablishment.name} est ACTIVÉ !`);
-            }
-          }, 1200);
-        }
-      });
+      window._bictorysCleanup = mountBictorysCheckout(bictorysTarget, data.session, {
+        etabId: currentEstablishment.id,
+        schoolName,
+        planName,
+        reference: data.reference || refTx,
+        montant: 5000
+      }, backendUrl);
     })
     .catch((err) => {
-      console.error('[MONERIZ FATAL]', err);
-      if (monerizTarget) {
-        monerizTarget.innerHTML = `
+      console.error('[BICTORYS FATAL]', err);
+      if (bictorysTarget) {
+        bictorysTarget.innerHTML = `
           <div style="text-align: center; padding: 2.5rem 1rem; color: #E2E8F0;">
             <div style="font-size: 2.5rem; margin-bottom: 0.8rem;">🔒</div>
-            <div style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin-bottom: 0.4rem;">Connexion au Guichet Sécurisé</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin-bottom: 0.4rem;">Connexion au Guichet Sécurisé Bictorys</div>
             <p style="font-size: 0.85rem; color: #94A3B8; max-width: 440px; margin: 0 auto 1.4rem;">
-              Le serveur sécurisé finalise la préparation de votre session. Cliquez ci-dessous pour lancer immédiatement le guichet Wave &amp; Mobile Money.
+              Le serveur sécurisé finalise la préparation de votre session (vérifiez que <code>BICTORYS_API_KEY</code> est bien configurée sur le serveur). Cliquez ci-dessous pour réessayer.
             </p>
             <button type="button" class="btn btn-gold" onclick="executeSubscriptionPayment()" style="padding: 0.75rem 1.8rem; font-weight: 800; font-size: 0.95rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(212,175,55,0.4);">
-              🔄 Lancer le Guichet de Paiement (10 000 FCFA)
+              🔄 Lancer le Guichet de Paiement Bictorys (5 000 FCFA)
             </button>
           </div>
         `;
@@ -4532,14 +4547,14 @@ function callFallbackCheckoutSync(backendBaseUrl, etab, schoolName, email, phone
       planName,
       planPrice,
       operator: selectedPaymentOp,
-      montant: 10000
+      montant: 5000
     })
   }).then(res => res.json()).then(checkoutData => {
     const btnDirectEl = document.getElementById('btnDirectOperatorUrl');
     const btnDirectTextEl = document.getElementById('btnDirectOpText');
     if (btnDirectEl && selectedPaymentOp === 'WAVE') {
-      btnDirectEl.href = 'https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=10000';
-      if (btnDirectTextEl) btnDirectTextEl.textContent = '🌊 Payer 10 000 FCFA sur Wave';
+      btnDirectEl.href = 'https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/?amount=5000';
+      if (btnDirectTextEl) btnDirectTextEl.textContent = '🌊 Payer 5 000 FCFA sur Wave';
     }
     return fetch(`${backendBaseUrl}/api/subscriptions/confirm`, {
       method: 'POST',
@@ -4591,7 +4606,7 @@ function confirmOperatorPaymentSuccess() {
     // Bouton d'envoi de preuve WhatsApp pré-rempli
     const btnProof = document.getElementById('btnSendProofWhatsApp');
     if (btnProof) {
-      btnProof.href = `https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je vous transmets la preuve de virement Wave (10 000 FCFA) pour l'établissement "${currentEstablishment.name}" (Code: ${currentEstablishment.code}, Réf: ${userTxRef || 'Virement effectué'}). Merci de valider l'accès.`)}`;
+      btnProof.href = `https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je vous transmets la preuve de virement Wave (5 000 FCFA) pour l'établissement "${currentEstablishment.name}" (Code: ${currentEstablishment.code}, Réf: ${userTxRef || 'Virement effectué'}). Merci de valider l'accès.`)}`;
     }
 
     try {
@@ -4806,14 +4821,15 @@ function switchPlanDemo(planKey) {
 
   const priceMap = {
     'Formule Starter': 20000,
-    'Formule École Pro': 55000,
-    'Formule Premium': 85000,
+    'Formule École Pro': 35000,
+    'Formule Premium': 45000,
     'Pack Internat Promo Daara': 20000,
-    'Formule Standard Daara': 35000,
-    'Option Annuelle Sérénité Daara': 55000,
-    'Institut Starter': 45000,
-    'Institut Pro': 75000,
-    'Grande École / Multi-Campus': 150000
+    'Formule Standard Daara': 25000,
+    'Standard Daara': 25000,
+    'Option Annuelle Sérénité Daara': 250000,
+    'Option Annuelle Sérénité': 250000,
+    'Institut Starter': 25000,
+    'Institut Pro': 35000
   };
 
   const isSuperAdminHQ = (currentEstablishment && (currentEstablishment.type === 'SUPER_ADMIN' || currentEstablishment.code === 'SSE-ADMIN-HQ' || (currentEstablishment.email && currentEstablishment.email.toLowerCase() === 'sunuschoolexpress@gmail.com')));
@@ -4821,7 +4837,7 @@ function switchPlanDemo(planKey) {
   if (isSuperAdminHQ) {
     // SÉCURITÉ : SEUL LE SUPER-ADMIN HQ PEUT ACTIVER DIRECTEMENT
     currentEstablishment.plan = targetPlanName;
-    currentEstablishment.prixMensuel = priceMap[targetPlanName] || 55000;
+    currentEstablishment.prixMensuel = priceMap[targetPlanName] || 25000;
     currentEstablishment.statut = 'ACTIF';
     currentEstablishment.statutAbonnement = 'ACTIF';
     currentEstablishment.fraisAdhesionPayes = true;
@@ -4878,7 +4894,7 @@ function switchPlanDemo(planKey) {
   // La formule actuelle NE CHANGE PAS et reste protégée tant que l'Admin HQ n'a pas validé le virement Wave
   currentEstablishment.requestedPlan = targetPlanName;
   currentEstablishment.statutChangementFormule = 'EN_ATTENTE_VALIDATION';
-  const targetPrice = priceMap[targetPlanName] || 55000;
+  const targetPrice = priceMap[targetPlanName] || 25000;
 
   // 1. Sauvegarde locale de la demande de surclassement
   try {
@@ -4983,10 +4999,21 @@ function showPlanUpgradeModal(featureKey) {
   if (featureKey === 'accounting') {
     if (iconEl) iconEl.textContent = '📊';
     if (titleEl) titleEl.textContent = 'Module Comptabilité SYSCOHADA';
-    if (isDaara) {
+    if (isInstitut) {
+      pendingUpgradeTarget = 'institut_pro';
+      if (descEl) descEl.textContent = 'Le Grand Livre, Bilan SYSCOHADA et suivi analytique par filière sont inclus dans la Formule Institut Pro.';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Institut Pro (35 000 FCFA/mois)';
+      if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Institut Pro';
+      if (featuresListEl) {
+        featuresListEl.innerHTML = `
+          <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Comptabilité générale et analytique SYSCOHADA</span></li>
+          <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Filières et étudiants illimités</span></li>
+        `;
+      }
+    } else if (isDaara) {
       pendingUpgradeTarget = 'daara_standard';
       if (descEl) descEl.textContent = 'La Comptabilité conforme SYSCOHADA Daara (Grand Livre des pensions/dons, Bilan & Balance) est incluse à partir de la formule Standard Daara.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Standard Daara (35 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Standard Daara (25 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Standard Daara';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -4998,7 +5025,7 @@ function showPlanUpgradeModal(featureKey) {
     } else {
       pendingUpgradeTarget = 'pro';
       if (descEl) descEl.textContent = 'Le Grand Livre, Bilan SYSCOHADA et suivi analytique sont inclus à partir de la Formule Pro.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (55 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (35 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Pro';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5010,11 +5037,22 @@ function showPlanUpgradeModal(featureKey) {
     }
   } else if (featureKey === 'hr') {
     if (iconEl) iconEl.textContent = '👥';
-    if (titleEl) titleEl.textContent = 'Module RH & Emplois du Temps';
-    if (isDaara) {
+    if (titleEl) titleEl.textContent = isInstitut ? 'Module Formateurs & Vacations' : 'Module RH & Emplois du Temps';
+    if (isInstitut) {
+      pendingUpgradeTarget = 'institut_pro';
+      if (descEl) descEl.textContent = 'La gestion des formateurs professionnels, décompte des heures de vacation et fiches d\'honoraires sont inclus dans la Formule Institut Pro.';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Institut Pro (35 000 FCFA/mois)';
+      if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Institut Pro';
+      if (featuresListEl) {
+        featuresListEl.innerHTML = `
+          <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Suivi des vacations formateurs et fiches d'honoraires</span></li>
+          <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Emplois du temps & plannings hebdomadaires</span></li>
+        `;
+      }
+    } else if (isDaara) {
       pendingUpgradeTarget = 'daara_standard';
       if (descEl) descEl.textContent = 'La gestion des Oustazs, plannings de cours et fiches d\'émoluments est incluse dans la Formule Standard Daara.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Standard Daara (35 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Standard Daara (25 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Standard Daara';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5025,7 +5063,7 @@ function showPlanUpgradeModal(featureKey) {
     } else {
       pendingUpgradeTarget = 'pro';
       if (descEl) descEl.textContent = 'La gestion du personnel enseignant, fiches de paie et plannings est incluse dès la Formule Pro.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (55 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (35 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Pro';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5034,12 +5072,53 @@ function showPlanUpgradeModal(featureKey) {
         `;
       }
     }
+  } else if (featureKey === 'stages') {
+    if (iconEl) iconEl.textContent = '📑';
+    if (titleEl) titleEl.textContent = 'Gestion des Stages & Conventions';
+    pendingUpgradeTarget = 'institut_pro';
+    if (descEl) descEl.textContent = 'L\'édition des conventions tripartites (étudiant, institut, entreprise) avec suivi et signature officielle est incluse dans la Formule Institut Pro.';
+    if (reqPlanEl) reqPlanEl.textContent = 'Formule Institut Pro (35 000 FCFA/mois)';
+    if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Institut Pro';
+    if (featuresListEl) {
+      featuresListEl.innerHTML = `
+        <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Conventions de stages tripartites conformes</span></li>
+        <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Étudiants & filières BTS / Licence illimités</span></li>
+        <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Attestations & diplômes certifiés avec QR code</span></li>
+      `;
+    }
+  } else if (featureKey === 'certificates') {
+    if (iconEl) iconEl.textContent = '🎓';
+    if (titleEl) titleEl.textContent = 'Diplômes & Attestations Officielles';
+    pendingUpgradeTarget = 'institut_pro';
+    if (descEl) descEl.textContent = 'La délivrance des diplômes professionnels, attestations de réussite et certificats de scolarité certifiés avec vérification QR code est incluse dans Institut Pro.';
+    if (reqPlanEl) reqPlanEl.textContent = 'Formule Institut Pro (35 000 FCFA/mois)';
+    if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Institut Pro';
+    if (featuresListEl) {
+      featuresListEl.innerHTML = `
+        <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Génération instantanée de diplômes & attestations</span></li>
+        <li><svg width="15" height="15" fill="#00D2B4" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg> <span>Sécurisation anti-fraude par QR code officiel</span></li>
+      `;
+    }
+  } else if (featureKey === 'timetable') {
+    if (iconEl) iconEl.textContent = '🗓️';
+    if (titleEl) titleEl.textContent = 'Gestion des Emplois du Temps';
+    if (isInstitut) {
+      pendingUpgradeTarget = 'institut_pro';
+      if (descEl) descEl.textContent = 'Le planning hebdomadaire par amphi, salle spécialisée et intervenant est inclus dans la Formule Institut Pro.';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Institut Pro (35 000 FCFA/mois)';
+      if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Institut Pro';
+    } else {
+      pendingUpgradeTarget = 'pro';
+      if (descEl) descEl.textContent = 'La planification des emplois du temps est disponible à partir de la Formule Pro.';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (35 000 FCFA/mois)';
+      if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Pro';
+    }
   } else if (featureKey === 'alerts') {
     if (iconEl) iconEl.textContent = '💬';
     if (titleEl) titleEl.textContent = 'Module Notifications WhatsApp & SMS';
     pendingUpgradeTarget = 'pro';
     if (descEl) descEl.textContent = 'L\'envoi automatique des reçus, notifications d\'absence et alertes directes aux parents par WhatsApp est inclus dès la Formule Pro.';
-    if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (55 000 FCFA/mois)';
+    if (reqPlanEl) reqPlanEl.textContent = 'Formule Pro (35 000 FCFA/mois)';
     if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Pro';
     if (featuresListEl) {
       featuresListEl.innerHTML = `
@@ -5053,7 +5132,7 @@ function showPlanUpgradeModal(featureKey) {
     if (isDaara) {
       pendingUpgradeTarget = 'daara_annual';
       if (descEl) descEl.textContent = 'La Bibliothèque Islamique Numérique, Tajwîd et Hadiths est incluse dans l\'Option Annuelle Sérénité Daara.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (350 000 FCFA/an • 2 mois offerts)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (250 000 FCFA/an • 2 mois offerts)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Option Annuelle Daara';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5064,7 +5143,7 @@ function showPlanUpgradeModal(featureKey) {
     } else {
       pendingUpgradeTarget = 'premium';
       if (descEl) descEl.textContent = 'Les manuels scolaires officiels du Sénégal, quiz interactifs et livres numériques sont réservés à la Formule Premium.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Premium (85 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Premium (45 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Premium';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5079,7 +5158,7 @@ function showPlanUpgradeModal(featureKey) {
     if (isDaara) {
       pendingUpgradeTarget = 'daara_annual';
       if (descEl) descEl.textContent = 'L\'imprimante thermique PVC Zenius, les 200 badges sans contact NFC/RFID et les cordons tour de cou sont offerts exclusivement avec l\'Option Annuelle Sérénité Daara.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (350 000 FCFA/an • 2 mois offerts)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (250 000 FCFA/an • 2 mois offerts)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Option Annuelle Sérénité';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5091,7 +5170,7 @@ function showPlanUpgradeModal(featureKey) {
     } else {
       pendingUpgradeTarget = 'premium';
       if (descEl) descEl.textContent = 'Le module d\'édition et impression des cartes scolaires d\'élèves est disponible en formule Premium ou Entreprise.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Formule Premium (85 000 FCFA/mois)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Formule Premium (45 000 FCFA/mois)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Formule Premium';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5106,7 +5185,7 @@ function showPlanUpgradeModal(featureKey) {
     if (isDaara) {
       pendingUpgradeTarget = 'daara_annual';
       if (descEl) descEl.textContent = 'L\'accompagnement physique sur site, l\'installation du matériel et la formation en présentiel de vos équipes par notre conseiller dédié sont inclus exclusivement dans l\'Option Annuelle Sérénité.';
-      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (350 000 FCFA/an • 2 mois offerts)';
+      if (reqPlanEl) reqPlanEl.textContent = 'Option Annuelle Sérénité (250 000 FCFA/an • 2 mois offerts)';
       if (testBtnEl) testBtnEl.textContent = '⚡ Passer en Option Annuelle Sérénité';
       if (featuresListEl) {
         featuresListEl.innerHTML = `
@@ -5281,7 +5360,7 @@ function openPendingValidationNotice(est) {
     }
     const errEl = document.getElementById('authGateError');
     if (errEl) {
-      errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en cours de contrôle :</strong><br>L'accès au tableau de bord pour « <strong>${est.name}</strong> » (Code: <code>${est.code || 'En attente'}</code>) est <strong>réservé aux établissements validés par l'Admin SunuSchool-Express</strong>.<br>Votre règlement Wave (10 000 FCFA) a été transmis et est actuellement en cours de validation administrative.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${est.name} (Code: ${est.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
+      errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en cours de contrôle :</strong><br>L'accès au tableau de bord pour « <strong>${est.name}</strong> » (Code: <code>${est.code || 'En attente'}</code>) est <strong>réservé aux établissements validés par l'Admin SunuSchool-Express</strong>.<br>Votre règlement Wave (5 000 FCFA) a été transmis et est actuellement en cours de validation administrative.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${est.name} (Code: ${est.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
       errEl.style.display = 'block';
     }
     modal.classList.add('active');
@@ -5606,7 +5685,7 @@ async function handleAuthGateLoginSubmit(e) {
       secretKey: "ADM-6202",
       directeurNom: "Direction ucadschool",
       plan: "Formule École Pro",
-      prixMensuel: 55000,
+      prixMensuel: 35000,
       effectif: 0,
       statut: "ACTIF",
       statutAbonnement: "ACTIF",
@@ -5628,7 +5707,7 @@ async function handleAuthGateLoginSubmit(e) {
       secretKey: "ADM-8734",
       directeurNom: "Direction Souadou Excellence",
       plan: "Formule École Pro",
-      prixMensuel: 55000,
+      prixMensuel: 35000,
       effectif: 0,
       statut: "ACTIF",
       statutAbonnement: "ACTIF",
@@ -5699,7 +5778,7 @@ async function handleAuthGateLoginSubmit(e) {
         errEl.style.background = 'rgba(239, 68, 68, 0.15)';
         errEl.style.borderColor = '#EF4444';
         errEl.style.color = '#FCA5A5';
-        errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en cours de validation :</strong><br>Votre demande pour « <strong>${found.name}</strong> » (Code: <code>${found.code}</code>) a bien été reçue mais est <strong>en attente de validation par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de votre virement Wave (10 000 FCFA), vos accès seront automatiquement déverrouillés.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${found.name} (Code: ${found.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
+        errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en cours de validation :</strong><br>Votre demande pour « <strong>${found.name}</strong> » (Code: <code>${found.code}</code>) a bien été reçue mais est <strong>en attente de validation par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de votre virement Wave (5 000 FCFA), vos accès seront automatiquement déverrouillés.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${found.name} (Code: ${found.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
         errEl.style.display = 'block';
       }
       return;
@@ -5837,7 +5916,7 @@ function activateDedicatedWorkspace(est) {
   document.getElementById('wsSchoolTitle').textContent = est.name;
   
   const planBadgeEl = document.getElementById('wsPlanBadge');
-  const rawPlan = est.plan || (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : (isInstitut ? 'Institut Pro (75 000 FCFA/mois)' : 'Formule Pro'));
+  const rawPlan = est.plan || (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : (isInstitut ? 'Institut Pro (35 000 FCFA/mois)' : 'Formule Pro'));
   const displayPlan = rawPlan.toLowerCase().startsWith('formule') || rawPlan.toLowerCase().startsWith('pack') || rawPlan.toLowerCase().startsWith('option') || rawPlan.toLowerCase().startsWith('institut') ? rawPlan : `Formule ${rawPlan}`;
 
   const svgBadgePlan = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
@@ -5926,20 +6005,19 @@ function activateDedicatedWorkspace(est) {
     if (isDaara) {
       topPlanSelector.innerHTML = `
         <option value="daara_promo">Pack Internat Promo Daara (20 000 FCFA/mois)</option>
-        <option value="daara_standard">Standard Daara (35 000 FCFA/mois)</option>
-        <option value="daara_annual">Option Annuelle Sérénité Daara (350 000 FCFA/an)</option>
+        <option value="daara_standard">Standard Daara (25 000 FCFA/mois)</option>
+        <option value="daara_annual">Option Annuelle Sérénité Daara (250 000 FCFA/an)</option>
       `;
     } else if (isInstitut) {
       topPlanSelector.innerHTML = `
-        <option value="institut_starter">Institut Starter (45 000 FCFA/mois)</option>
-        <option value="institut_pro">Institut Pro (75 000 FCFA/mois)</option>
-        <option value="grand_institut">Grande École / Multi-Campus (150 000 FCFA/mois)</option>
+        <option value="institut_starter">Institut Starter (25 000 FCFA/mois)</option>
+        <option value="institut_pro">Institut Pro (35 000 FCFA/mois)</option>
       `;
     } else {
       topPlanSelector.innerHTML = `
         <option value="starter">Formule Starter École (20 000 FCFA/mois)</option>
-        <option value="pro">Formule Pro École (55 000 FCFA/mois)</option>
-        <option value="premium">Formule Premium École (85 000 FCFA/mois)</option>
+        <option value="pro">Formule Pro École (35 000 FCFA/mois)</option>
+        <option value="premium">Formule Premium École (45 000 FCFA/mois)</option>
       `;
     }
     topPlanSelector.value = planKey;
@@ -6213,18 +6291,10 @@ function activateDedicatedWorkspace(est) {
     if (mobStages) mobStages.style.display = 'inline-flex';
 
     // 3. Comptabilité SYSCOHADA
-    if (navAccounting) {
-      navAccounting.style.display = 'flex';
-      navAccounting.classList.remove('locked');
-    }
-    if (lockAccounting) lockAccounting.style.display = 'none';
+    if (navAccounting) navAccounting.style.display = 'flex';
     const navAccountingText = document.getElementById('wsNavAccountingText');
     if (navAccountingText) navAccountingText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Comptabilité SYSCOHADA';
-    if (mobAccounting) {
-      mobAccounting.style.display = 'inline-flex';
-      mobAccounting.classList.remove('locked');
-    }
-    if (mobLockAccounting) mobLockAccounting.style.display = 'none';
+    if (mobAccounting) mobAccounting.style.display = 'inline-flex';
 
     // Caisse & Scolarités
     const navFinance = document.getElementById('wsNavFinance');
@@ -6238,19 +6308,11 @@ function activateDedicatedWorkspace(est) {
     if (mobTimetable) mobTimetable.style.display = 'inline-flex';
 
     // 5. Gestion des formateurs et vacations
-    if (navHR) {
-      navHR.style.display = 'flex';
-      navHR.classList.remove('locked');
-    }
-    if (lockHR) lockHR.style.display = 'none';
+    if (navHR) navHR.style.display = 'flex';
     if (navHRText) navHRText.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:8px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>Gestion des formateurs et vacations';
-    if (mobHR) {
-      mobHR.style.display = 'inline-flex';
-      mobHR.classList.remove('locked');
-    }
+    if (mobHR) mobHR.style.display = 'inline-flex';
     const mobHRText = document.getElementById('wsMobNavHRText');
     if (mobHRText) mobHRText.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Formateurs';
-    if (mobLockHR) mobLockHR.style.display = 'none';
 
     // 6. Génération des certificats et attestations
     const navCertificates = document.getElementById('wsNavCertificates');
@@ -6284,9 +6346,79 @@ function activateDedicatedWorkspace(est) {
     const navPayConfig = document.getElementById('wsNavPayConfig');
     if (navPayConfig) navPayConfig.style.display = 'flex';
 
-    // Quotas & KPIs Spécifiques Institut Pro
-    const kpiQuota = document.getElementById('wsKpiQuota');
-    if (kpiQuota) kpiQuota.textContent = 'Étudiants et filières illimités (Formule Institut Pro)';
+    // Différenciation fine : Institut Starter (25 000 F) vs Institut Pro (35 000 F)
+    const lockStages = document.getElementById('wsLockStages');
+    const mobLockStages = document.getElementById('wsMobLockStages');
+    const lockTimetable = document.getElementById('wsLockTimetable');
+    const mobLockTimetable = document.getElementById('wsMobLockTimetable');
+    const lockCertificates = document.getElementById('wsLockCertificates');
+    const mobLockCertificates = document.getElementById('wsMobLockCertificates');
+
+    if (planKey === 'institut_starter') {
+      const kpiQuota = document.getElementById('wsKpiQuota');
+      if (kpiQuota) kpiQuota.textContent = 'Quota : Jusqu\'à 300 étudiants max (Institut Starter)';
+
+      // Stages verrouillé
+      if (navStages) navStages.classList.add('locked');
+      if (lockStages) { lockStages.textContent = 'Pro'; lockStages.style.display = 'inline-block'; }
+      if (mobStages) mobStages.classList.add('locked');
+      if (mobLockStages) { mobLockStages.textContent = 'Pro'; mobLockStages.style.display = 'inline-block'; }
+
+      // SYSCOHADA verrouillé
+      if (navAccounting) navAccounting.classList.add('locked');
+      if (lockAccounting) { lockAccounting.textContent = 'Pro'; lockAccounting.style.display = 'inline-block'; }
+      if (mobAccounting) mobAccounting.classList.add('locked');
+      if (mobLockAccounting) { mobLockAccounting.textContent = 'Pro'; mobLockAccounting.style.display = 'inline-block'; }
+
+      // Emplois du temps verrouillé
+      if (navTimetable) navTimetable.classList.add('locked');
+      if (lockTimetable) { lockTimetable.textContent = 'Pro'; lockTimetable.style.display = 'inline-block'; }
+      if (mobTimetable) mobTimetable.classList.add('locked');
+      if (mobLockTimetable) { mobLockTimetable.textContent = 'Pro'; mobLockTimetable.style.display = 'inline-block'; }
+
+      // Vacations formateurs verrouillé
+      if (navHR) navHR.classList.add('locked');
+      if (lockHR) { lockHR.textContent = 'Pro'; lockHR.style.display = 'inline-block'; }
+      if (mobHR) mobHR.classList.add('locked');
+      if (mobLockHR) { mobLockHR.textContent = 'Pro'; mobLockHR.style.display = 'inline-block'; }
+
+      // Certificats & Attestations verrouillé
+      if (navCertificates) navCertificates.classList.add('locked');
+      if (lockCertificates) { lockCertificates.textContent = 'Pro'; lockCertificates.style.display = 'inline-block'; }
+      if (mobCertificates) mobCertificates.classList.add('locked');
+      if (mobLockCertificates) { mobLockCertificates.textContent = 'Pro'; mobLockCertificates.style.display = 'inline-block'; }
+
+    } else {
+      // Institut Pro (ou Grand Institut) : Tout débloqué et illimité
+      const kpiQuota = document.getElementById('wsKpiQuota');
+      if (kpiQuota) kpiQuota.textContent = 'Étudiants et filières illimités (Formule Institut Pro)';
+
+      if (navStages) navStages.classList.remove('locked');
+      if (lockStages) lockStages.style.display = 'none';
+      if (mobStages) mobStages.classList.remove('locked');
+      if (mobLockStages) mobLockStages.style.display = 'none';
+
+      if (navAccounting) navAccounting.classList.remove('locked');
+      if (lockAccounting) lockAccounting.style.display = 'none';
+      if (mobAccounting) mobAccounting.classList.remove('locked');
+      if (mobLockAccounting) mobLockAccounting.style.display = 'none';
+
+      if (navTimetable) navTimetable.classList.remove('locked');
+      if (lockTimetable) lockTimetable.style.display = 'none';
+      if (mobTimetable) mobTimetable.classList.remove('locked');
+      if (mobLockTimetable) mobLockTimetable.style.display = 'none';
+
+      if (navHR) navHR.classList.remove('locked');
+      if (lockHR) lockHR.style.display = 'none';
+      if (mobHR) mobHR.classList.remove('locked');
+      if (mobLockHR) mobLockHR.style.display = 'none';
+
+      if (navCertificates) navCertificates.classList.remove('locked');
+      if (lockCertificates) lockCertificates.style.display = 'none';
+      if (mobCertificates) mobCertificates.classList.remove('locked');
+      if (mobLockCertificates) mobLockCertificates.style.display = 'none';
+    }
+
     const kpiCustom1 = document.getElementById('wsKpiLabelCustom1');
     if (kpiCustom1) kpiCustom1.textContent = 'Taux de Réussite BTS';
     const kpiCustom2 = document.getElementById('wsKpiLabelCustom2');
@@ -6631,6 +6763,29 @@ function switchWsTab(tabId, navItem) {
   const isInstitut = isInstitutEstablishment(currentEstablishment);
   const isDaara = isDaaraEstablishment(currentEstablishment);
 
+  if (isInstitut && planKey === 'institut_starter') {
+    if (tabId === 'wsStages') {
+      showPlanUpgradeModal('stages');
+      return;
+    }
+    if (tabId === 'wsCertificates') {
+      showPlanUpgradeModal('certificates');
+      return;
+    }
+    if (tabId === 'wsAccounting') {
+      showPlanUpgradeModal('accounting');
+      return;
+    }
+    if (tabId === 'wsHR') {
+      showPlanUpgradeModal('hr');
+      return;
+    }
+    if (tabId === 'wsTimetable') {
+      showPlanUpgradeModal('timetable');
+      return;
+    }
+  }
+
   if (!isInstitut) {
     if (tabId === 'wsAlerts' && planKey === 'starter') {
       showPlanUpgradeModal('alerts');
@@ -6696,10 +6851,24 @@ function switchWsTab(tabId, navItem) {
     renderBadgesTab();
   } else if (tabId === 'wsAudit') {
     renderAuditTab();
+  } else if (tabId === 'wsPayConfig') {
+    if (typeof initWsPayConfig === 'function') {
+      initWsPayConfig(currentEstablishment);
+    }
   }
 }
 
 function openTimetableDirect(navEl) {
+  const planKey = getEstablishmentPlanKey(currentEstablishment);
+  const isInstitut = isInstitutEstablishment(currentEstablishment);
+  if (isInstitut && planKey === 'institut_starter') {
+    showPlanUpgradeModal('timetable');
+    return;
+  }
+  if (planKey === 'starter') {
+    showPlanUpgradeModal('hr');
+    return;
+  }
   switchWsTab('wsHR', null);
   switchHrSubTab('timetable');
   document.querySelectorAll('.ws-nav-item').forEach(el => el.classList.remove('active'));
@@ -9958,7 +10127,7 @@ function renderAccountingTab() {
         <div style="font-size: 2.8rem; margin-bottom: 0.8rem;">🔒</div>
         <h4 style="color: #FBBF24; margin-bottom: 0.6rem; font-size: 1.15rem;">Fonctionnalité Verrouillée — Formule Starter</h4>
         <p style="font-size: 0.9rem; color: var(--gris-300); max-width: 540px; margin: 0 auto 1.5rem; line-height: 1.6;">
-          La comptabilité générale complète aux normes <strong>SYSCOHADA révisé</strong> (Grand Livre, Balance à 6 colonnes, Bilan &amp; Compte de Résultat certifié MEN) est incluse à partir de la <strong>Formule Pro</strong> (55 000 FCFA/mois).
+          La comptabilité générale complète aux normes <strong>SYSCOHADA révisé</strong> (Grand Livre, Balance à 6 colonnes, Bilan &amp; Compte de Résultat certifié MEN) est incluse à partir de la <strong>Formule Pro</strong> (35 000 FCFA/mois).
         </p>
         <button class="btn btn-gold" onclick="upgradeEstablishmentPlan('Pro')">
           ⚡ Passer à la Formule Pro (SYSCOHADA inclus)
@@ -10737,7 +10906,7 @@ function renderWhatsAppTab() {
         <div style="font-size: 2.8rem; margin-bottom: 0.8rem;">🔒</div>
         <h4 style="color: #FBBF24; margin-bottom: 0.6rem; font-size: 1.15rem;">Fonctionnalité Verrouillée — Formule Starter</h4>
         <p style="font-size: 0.9rem; color: var(--gris-300); max-width: 540px; margin: 0 auto 1.5rem; line-height: 1.6;">
-          L'envoi automatisé d'alertes d'absence et de reçus de paiement par WhatsApp est inclus à partir de la formule <strong>Pro</strong> (55 000 FCFA/mois).
+          L'envoi automatisé d'alertes d'absence et de reçus de paiement par WhatsApp est inclus à partir de la formule <strong>Pro</strong> (35 000 FCFA/mois).
         </p>
         <button class="btn btn-gold" onclick="upgradeEstablishmentPlan('Pro')">
           ⚡ Passer à la Formule Pro (WhatsApp inclus)
@@ -10985,7 +11154,7 @@ function renderLibTab() {
         <div style="font-size: 2.8rem; margin-bottom: 0.8rem;">🔒</div>
         <h4 style="color: #FBBF24; margin-bottom: 0.6rem; font-size: 1.15rem;">Fonctionnalité Verrouillée — ${isDaara ? 'Bibliothèque Islamique & Tajwîd' : 'Bibliothèque Numérique'}</h4>
         <p style="font-size: 0.9rem; color: var(--gris-300); max-width: 540px; margin: 0 auto 1.5rem; line-height: 1.6;">
-          ${isDaara ? 'L\'accès intégral à la Bibliothèque Islamique Numérique, aux manuels de Tajwîd et à la calligraphie sur Allwa est réservé à l\'<strong>Option Annuelle Sérénité</strong> (350 000 FCFA/an • 2 mois offerts).' : 'L\'accès aux manuels scolaires officiels du Sénégal et aux quiz interactifs est une exclusivité de la formule <strong>Premium</strong> (85 000 FCFA/mois) ou <strong>Entreprise</strong>.'}
+          ${isDaara ? 'L\'accès intégral à la Bibliothèque Islamique Numérique, aux manuels de Tajwîd et à la calligraphie sur Allwa est réservé à l\'<strong>Option Annuelle Sérénité</strong> (250 000 FCFA/an • 2 mois offerts).' : 'L\'accès aux manuels scolaires officiels du Sénégal et aux quiz interactifs est une exclusivité de la formule <strong>Premium</strong> (45 000 FCFA/mois) ou <strong>Entreprise</strong>.'}
         </p>
         <button class="btn btn-gold" onclick="${isDaara ? "showPlanUpgradeModal('library')" : "upgradeEstablishmentPlan('Premium')"}">
           ⚡ Débloquer l'Accès Illimité
@@ -12665,6 +12834,8 @@ function openWsWavePayment() {
   document.getElementById('wsWaveQrContainer').style.display = 'none';
   const actionBox = document.getElementById('wsReceiptActionBox');
   if (actionBox) actionBox.style.display = 'none';
+  const confirmBtn = document.getElementById('wsWaveConfirmSuccessBtn');
+  if (confirmBtn) confirmBtn.style.display = 'flex';
   const submitBtn = document.getElementById('wsPaySubmitBtn');
   submitBtn.style.display = 'block';
   selectWsOperator('WAVE', document.querySelector('[data-ws-op="WAVE"]'));
@@ -12732,62 +12903,113 @@ function viewCurrentPaymentReceipt() {
 }
 
 function executeWsPayment() {
-  const payerName = document.getElementById('wsPayStudentSelect').value || 'Aïssatou Diop';
-  const amount = document.getElementById('wsPayAmountInput').value || '35 000';
-  const motif = document.getElementById('wsPayMotifSelect').value || 'Scolarité Mensuelle';
-  const phone = document.getElementById('wsPayPhoneInput').value || '+221 77 334 12 90';
+  const payerName = document.getElementById('wsPayStudentSelect')?.value || 'Élève';
+  const amount = document.getElementById('wsPayAmountInput')?.value || '25 000';
+  const motif = document.getElementById('wsPayMotifSelect')?.value || 'Scolarité Mensuelle';
+  const phone = document.getElementById('wsPayPhoneInput')?.value || '+221 77 123 45 67';
   const op = selectedWsOperator || 'WAVE';
+
+  const cleanNumAmount = Number(amount.toString().replace(/[^0-9]/g, '') || 25000);
+  const amountFormatted = `${cleanNumAmount.toLocaleString('fr-FR')} FCFA`;
+
+  // Récupérer l'établissement actif et ses coordonnées d'encaissement configurées
+  let matchedEst = currentEstablishment;
+  const targetSchoolName = currentParentSession?.establishmentName || (currentEstablishment?.name);
+  if (targetSchoolName) {
+    try {
+      const reg = JSON.parse(localStorage.getItem('sunuschool_establishments_registry') || '[]');
+      const foundInReg = reg.find(e => (e.name && e.name.toLowerCase() === targetSchoolName.toLowerCase()) || (e.code && e.code === targetSchoolName));
+      if (foundInReg) matchedEst = foundInReg;
+    } catch(e) {}
+    if (!matchedEst || (matchedEst.name && matchedEst.name.toLowerCase() !== targetSchoolName.toLowerCase())) {
+      try {
+        const saasDb = JSON.parse(localStorage.getItem('sse_saas_database') || '{}');
+        const foundInDb = (saasDb.etablissements || []).find(e => (e.name && e.name.toLowerCase() === targetSchoolName.toLowerCase()) || (e.code && e.code === targetSchoolName));
+        if (foundInDb) matchedEst = foundInDb;
+      } catch(e) {}
+    }
+  }
+
+  const waveUrl = matchedEst?.waveUrlPaiement || currentEstablishment?.waveUrlPaiement || "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/";
+  const waveNom = matchedEst?.waveNomMarchand || matchedEst?.name || currentEstablishment?.waveNomMarchand || 'Direction Établissement';
+  const waveTel = matchedEst?.waveNumero || matchedEst?.phone || currentEstablishment?.waveNumero || "+221 77 106 48 77";
 
   const qrContainer = document.getElementById('wsWaveQrContainer');
   const submitBtn = document.getElementById('wsPaySubmitBtn');
   const actionBox = document.getElementById('wsReceiptActionBox');
+  const confirmBtn = document.getElementById('wsWaveConfirmSuccessBtn');
 
-  qrContainer.style.display = 'block';
-  submitBtn.style.display = 'none';
+  // Mettre à jour les éléments de la carte Wave
+  const benNameEl = document.getElementById('wsPayBeneficiaryName');
+  if (benNameEl) benNameEl.textContent = waveNom;
+
+  const benPhoneEl = document.getElementById('wsPayBeneficiaryPhone');
+  if (benPhoneEl) benPhoneEl.textContent = waveTel;
+
+  const qrImg = document.getElementById('wsWaveQrDynamicImg');
+  if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(waveUrl)}`;
+
+  const directLink = document.getElementById('wsWaveDirectPayLink');
+  if (directLink) {
+    directLink.href = waveUrl;
+    directLink.innerHTML = `📲 Ouvrir l'application Wave pour payer (${amountFormatted})`;
+  }
+
+  if (qrContainer) qrContainer.style.display = 'block';
+  if (submitBtn) submitBtn.style.display = 'none';
   if (actionBox) actionBox.style.display = 'none';
+  if (confirmBtn) confirmBtn.style.display = 'flex';
 
-  const statusText = document.getElementById('wsWaveStatusText');
-  const countdown = document.getElementById('wsWaveCountdown');
+  showNotification(`🌊 Passerelle ${op} activée pour ${payerName} (${amountFormatted}) vers ${waveNom}.`);
+}
 
-  statusText.innerHTML = `<span style="color: #1BA4E8; font-weight: 700;">⏳ Scan en cours de validation par ${op}...</span>`;
+function confirmWsPaymentValidation() {
+  const payerName = document.getElementById('wsPayStudentSelect')?.value || (currentParentSession?.children?.[0]?.nom) || 'Élève';
+  const amount = document.getElementById('wsPayAmountInput')?.value || '25 000';
+  const motif = document.getElementById('wsPayMotifSelect')?.value || 'Scolarité Mensuelle';
+  const phone = document.getElementById('wsPayPhoneInput')?.value || currentParentSession?.phone || '+221 77 123 45 67';
+  const op = selectedWsOperator || 'WAVE';
 
-  setTimeout(() => {
-    statusText.innerHTML = '<span style="color: #10B981; font-weight: 800;">✅ Transaction Validée avec Succès !</span>';
-    countdown.textContent = '🎉 PAIEMENT ENCAISSÉ SUR LE COMPTE DE L\'ÉTABLISSEMENT';
+  const newRef = 'SSE-2026-' + Math.floor(10000 + Math.random() * 90000);
+  const cleanNumAmount = Number(amount.toString().replace(/[^0-9]/g, '') || 25000);
+  const amountFormatted = `${cleanNumAmount.toLocaleString('fr-FR')} FCFA`;
+  const schoolName = currentParentSession?.establishmentName || currentEstablishment?.name || 'Établissement';
 
-    // Créer la référence et le montant formaté
-    const newRef = 'SSE-2026-' + Math.floor(10000 + Math.random() * 90000);
-    const cleanNumAmount = Number(amount.toString().replace(/[^0-9]/g, '') || 35000);
-    const amountFormatted = `${cleanNumAmount.toLocaleString('fr-FR')} FCFA`;
+  lastPaymentReceiptData = {
+    ref: newRef,
+    name: payerName,
+    amount: amountFormatted,
+    motif: motif,
+    phone: phone,
+    op: op,
+    school: schoolName
+  };
 
-    // Mémoriser pour le bouton d'accès direct
-    lastPaymentReceiptData = {
-      ref: newRef,
-      name: payerName,
-      amount: amountFormatted,
-      motif: motif,
-      phone: phone,
-      op: op,
-      school: currentEstablishment?.name || 'Direction'
-    };
+  const newTx = {
+    ref: newRef,
+    date: new Date().toLocaleDateString('fr-FR') + ' (À l\'instant)',
+    eleve: payerName,
+    motif: motif,
+    montant: amountFormatted,
+    operateur: op,
+    tel: phone,
+    statut: 'VALIDE'
+  };
 
-    const newTx = {
-      ref: newRef,
-      date: 'À l\'instant',
-      eleve: payerName,
-      motif: motif,
-      montant: amountFormatted,
-      operateur: op,
-      tel: phone,
-      statut: 'VALIDE'
-    };
+  // 1. Sauvegarder dans demoState.transactions
+  if (typeof demoState !== 'undefined') {
+    if (!Array.isArray(demoState.transactions)) demoState.transactions = [];
+    demoState.transactions.unshift(newTx);
+  }
 
-    if (isRealRegisteredEstablishment()) {
+  // 2. Sauvegarder dans les transactions réelles si établissement enregistré
+  if (typeof isRealRegisteredEstablishment === 'function' && isRealRegisteredEstablishment()) {
+    try {
       const txs = getEstablishmentTransactions();
       txs.unshift(newTx);
       saveEstablishmentTransactions(txs);
 
-      // Création automatique de l'écriture comptable au Grand Livre SYSCOHADA
+      // Écriture comptable SYSCOHADA automatique
       const journal = getEstablishmentJournal();
       const count = journal.length + 1;
       const debitAccount = (op === 'ESPECES') ? '571100' : ((op === 'CHEQUE_BANQUE') ? '521000' : '512100');
@@ -12802,39 +13024,50 @@ function executeWsPayment() {
         status: 'CONFORME'
       });
       saveEstablishmentJournal(journal);
-    } else {
-      if (!demoState.transactions) demoState.transactions = [];
-      demoState.transactions.unshift(newTx);
-    }
+    } catch(e) {}
+  }
 
-    demoState.auditLogs.unshift({
-      time: new Date().toLocaleTimeString(),
-      action: `Encaissement ${op} réussi : ${amountFormatted} (${payerName} - Réf: ${newRef})`,
-      user: `Caisse Centrale (${currentEstablishment?.name || 'Direction'})`
-    });
+  // 3. Ajouter immédiatement la ligne dans l'historique de l'espace parent
+  const tableBody = document.getElementById('parentPaymentsTableBody');
+  if (tableBody) {
+    const emptyRow = tableBody.querySelector('td[colspan]');
+    if (emptyRow) tableBody.innerHTML = '';
+    const tr = document.createElement('tr');
+    tr.style.background = 'rgba(16, 185, 129, 0.08)';
+    tr.innerHTML = `
+      <td>${new Date().toLocaleDateString('fr-FR')} <span style="font-size:0.75rem; color:#34D399;">(Nouveau)</span></td>
+      <td><strong>${payerName}</strong></td>
+      <td>${motif}</td>
+      <td style="color: #34D399; font-weight: 800;">${amountFormatted}</td>
+      <td><span class="badge-tag" style="background: rgba(27,164,232,0.15); color: #1BA4E8;">🌊 Wave</span></td>
+      <td>
+        <button type="button" class="btn btn-outline btn-sm" onclick="parentDownloadReceipt('${newRef}', '${payerName}', '${amountFormatted}', '${new Date().toLocaleDateString('fr-FR')}', '${motif}')" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+          🧾 Reçu N°${newRef}
+        </button>
+      </td>
+    `;
+    tableBody.prepend(tr);
+  }
 
-    // Rendre visible immédiatement le bouton d'accès à la facture dans le modal
-    if (actionBox) {
-      actionBox.style.display = 'block';
-    }
+  // 4. Afficher la boîte d'accès immédiat au Reçu Officiel
+  const actionBox = document.getElementById('wsReceiptActionBox');
+  if (actionBox) {
+    actionBox.style.display = 'block';
+  }
 
-    // Mettre à jour les données du workspace et de la caisse
-    if (currentEstablishment && typeof renderWsData === 'function') {
-      renderWsData(currentEstablishment.type === 'DAARA');
-    }
-    if (typeof renderTransactions === 'function') renderTransactions();
-    if (typeof renderAuditLogs === 'function') renderAuditLogs();
+  const confirmBtn = document.getElementById('wsWaveConfirmSuccessBtn');
+  if (confirmBtn) {
+    confirmBtn.style.display = 'none';
+  }
 
-    showNotification(`💳 Encaissement ${op} de ${amountFormatted} validé pour ${payerName} !`);
+  // 5. Mettre à jour l'affichage de la caisse si ouverte
+  if (typeof renderTransactions === 'function') renderTransactions();
+  if (typeof renderWsData === 'function' && currentEstablishment) renderWsData(currentEstablishment.type === 'DAARA');
 
-    // Fermer le modal de paiement et ouvrir le reçu officiel SYSCOHADA personnalisé
-    setTimeout(() => {
-      closeAllModals();
-      openReceiptModal(newRef, payerName, amountFormatted, motif, phone, op, currentEstablishment?.name);
-    }, 1000);
-
-  }, 2200);
+  showNotification(`🎉 Paiement de ${amountFormatted} validé avec succès ! Reçu officiel N°${newRef} disponible.`);
+  logAuditEvent('Encaissement Validé Wave', `Paiement ${amountFormatted} pour ${payerName} validé par ${phone}`);
 }
+window.confirmWsPaymentValidation = confirmWsPaymentValidation;
 
 function closeAllModals(forceAll = false) {
   const parentModal = document.getElementById('parentPortalModal');
@@ -13656,7 +13889,7 @@ function submitAccessKey(e) {
         secretKey: "ADM-6202",
         directeurNom: "Direction ucadschool",
         plan: "Formule École Pro",
-        prixMensuel: 55000,
+        prixMensuel: 35000,
         effectif: 0,
         statut: "ACTIF",
         statutAbonnement: "ACTIF",
@@ -13684,7 +13917,7 @@ function submitAccessKey(e) {
         secretKey: "ADM-8734",
         directeurNom: "Direction Souadou Excellence",
         plan: "Formule École Pro",
-        prixMensuel: 55000,
+        prixMensuel: 35000,
         effectif: 0,
         statut: "ACTIF",
         statutAbonnement: "ACTIF",
@@ -16300,10 +16533,13 @@ function renderParentPortalContent() {
 
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Relevé Semestriel LMD
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Relevé LMD
+                </button>
+                <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 0.85rem; font-weight: 800; color: #1E1B4B !important; background: linear-gradient(135deg, #FDE047 0%, #EAB308 100%) !important; border: 1px solid #CA8A04 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer;" onclick="parentOpenPayment('${safeNom}', '45000', 'Mensualité Institut BTS')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Payer Scolarité
                 </button>
                 <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenConvention('${s.id}')" title="Voir convention de stage">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>Convention de Stage
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>Convention
                 </button>
               </div>
             </div>
@@ -16370,10 +16606,13 @@ function renderParentPortalContent() {
 
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Carnet de Hifz &amp; Évaluations
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Carnet de Hifz
+                </button>
+                <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 0.85rem; font-weight: 800; color: #1E1B4B !important; background: linear-gradient(135deg, #FDE047 0%, #EAB308 100%) !important; border: 1px solid #CA8A04 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer;" onclick="parentOpenPayment('${safeNom}', '20000', 'Pension Internat Daara')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Payer Pension
                 </button>
                 <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenAppreciation('${safeNom}')" title="Voir appréciations de l'Oustaz">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis de l'Oustaz
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis Oustaz
                 </button>
               </div>
             </div>
@@ -16415,10 +16654,13 @@ function renderParentPortalContent() {
 
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <button type="button" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;" onclick="previewBulletin('${s.id}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Consulter le Bulletin Officiel
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Bulletin Officiel
+              </button>
+              <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 0.85rem; font-weight: 800; color: #1E1B4B !important; background: linear-gradient(135deg, #FDE047 0%, #EAB308 100%) !important; border: 1px solid #CA8A04 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer;" onclick="parentOpenPayment('${safeNom}', '25000', 'Mensualité Scolarité')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Payer Scolarité
               </button>
               <button type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 0.7rem;" onclick="parentOpenAppreciation('${safeNom}')" title="Voir appréciations des enseignants">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis des Enseignants
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Avis
               </button>
             </div>
           </div>
@@ -16734,10 +16976,11 @@ function parentOpenPayment(childName, amount, motif) {
   const modal = document.getElementById('wsPaymentModal');
   if (!modal) return;
 
-  modal.style.zIndex = '2500';
+  // S'assurer que le modal passe au-dessus de l'Espace Parent (z-index 2200)
+  modal.style.zIndex = '3000';
 
   const isDaara = (currentParentContext === 'DAARA');
-  const defaultSchool = isDaara ? (isDaara ? 'Mon Daara Moderne' : 'Mon Établissement') : 'Groupe Scolaire Diamil';
+  const defaultSchool = currentParentSession?.establishmentName || (currentEstablishment?.name) || (isDaara ? 'Mon Daara Moderne' : 'Mon Établissement');
 
   if (!currentEstablishment) {
     currentEstablishment = {
@@ -16750,7 +16993,7 @@ function parentOpenPayment(childName, amount, motif) {
 
   const badgeEl = document.getElementById('wsPaySchoolBadge');
   if (badgeEl) {
-    badgeEl.textContent = currentEstablishment.name || defaultSchool;
+    badgeEl.textContent = defaultSchool;
   }
 
   // Pré-remplir l'élève dans le select avec les vrais enfants du parent connecté
@@ -16811,12 +17054,51 @@ function parentOpenPayment(childName, amount, motif) {
   const phoneInput = document.getElementById('wsPayPhoneInput');
   if (phoneInput) phoneInput.value = currentParentSession.phone || '';
 
+  // Déterminer l'établissement actif pour récupérer sa vraie configuration Wave
+  let matchedEst = currentEstablishment;
+  const targetSchoolName = currentParentSession?.establishmentName || (currentEstablishment?.name);
+  if (targetSchoolName) {
+    try {
+      const reg = JSON.parse(localStorage.getItem('sunuschool_establishments_registry') || '[]');
+      const foundInReg = reg.find(e => (e.name && e.name.toLowerCase() === targetSchoolName.toLowerCase()) || (e.code && e.code === targetSchoolName));
+      if (foundInReg) matchedEst = foundInReg;
+    } catch(e) {}
+    if (!matchedEst || (matchedEst.name && matchedEst.name.toLowerCase() !== targetSchoolName.toLowerCase())) {
+      try {
+        const saasDb = JSON.parse(localStorage.getItem('sse_saas_database') || '{}');
+        const foundInDb = (saasDb.etablissements || []).find(e => (e.name && e.name.toLowerCase() === targetSchoolName.toLowerCase()) || (e.code && e.code === targetSchoolName));
+        if (foundInDb) matchedEst = foundInDb;
+      } catch(e) {}
+    }
+  }
+
+  const waveUrl = matchedEst?.waveUrlPaiement || currentEstablishment?.waveUrlPaiement || "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/";
+  const waveNom = matchedEst?.waveNomMarchand || matchedEst?.name || currentEstablishment?.waveNomMarchand || defaultSchool;
+  const waveTel = matchedEst?.waveNumero || matchedEst?.phone || currentEstablishment?.waveNumero || "+221 77 106 48 77";
+
+  const benNameEl = document.getElementById('wsPayBeneficiaryName');
+  if (benNameEl) benNameEl.textContent = waveNom;
+  const benPhoneEl = document.getElementById('wsPayBeneficiaryPhone');
+  if (benPhoneEl) benPhoneEl.textContent = waveTel;
+
+  const qrImg = document.getElementById('wsWaveQrDynamicImg');
+  if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(waveUrl)}`;
+
+  const directLink = document.getElementById('wsWaveDirectPayLink');
+  if (directLink) {
+    directLink.href = waveUrl;
+    directLink.innerHTML = `📲 Ouvrir l'application Wave pour payer (${cleanAmount} FCFA)`;
+  }
+
   // Réinitialiser la zone QR et boutons
   const qrContainer = document.getElementById('wsWaveQrContainer');
   if (qrContainer) qrContainer.style.display = 'none';
 
   const actionBox = document.getElementById('wsReceiptActionBox');
   if (actionBox) actionBox.style.display = 'none';
+
+  const confirmBtn = document.getElementById('wsWaveConfirmSuccessBtn');
+  if (confirmBtn) confirmBtn.style.display = 'flex';
 
   const submitBtn = document.getElementById('wsPaySubmitBtn');
   if (submitBtn) {
@@ -16857,6 +17139,19 @@ function parentViewReceipt(ref, childName, amount, motif, phone, operator) {
   logAuditEvent('Téléchargement Reçu Parent', `Reçu ${ref} pour ${childName || 'élève'} ouvert par ${currentParentSession.name || 'Parent'}`);
 }
 
+function parentDownloadReceipt(ref, childName, amount, date, motif) {
+  if (typeof parentViewReceipt === 'function') {
+    parentViewReceipt(ref, childName, amount, motif, currentParentSession?.phone || '', 'WAVE');
+  } else if (typeof openReceiptModal === 'function') {
+    openReceiptModal(ref, childName, amount, motif, currentParentSession?.phone || '', 'WAVE');
+  } else {
+    showNotification(`🧾 Reçu ${ref} : ${amount} (${childName})`);
+  }
+}
+window.parentDownloadReceipt = parentDownloadReceipt;
+window.parentOpenPayment = parentOpenPayment;
+window.parentViewReceipt = parentViewReceipt;
+
 // Exports globaux pour accès direct au Tableau de Bord et Portail de Sécurité
 window.openWorkspaceDirect = openWorkspaceDirect;
 window.handleHeaderDashboardClick = handleHeaderDashboardClick;
@@ -16867,12 +17162,18 @@ window.handleAuthGateLoginSubmit = handleAuthGateLoginSubmit;
 // ==================== GESTION DES COORDONNÉES D'ENCAISSEMENT WAVE & OM ====================
 function initWsPayConfig(est) {
   if (!est) est = currentEstablishment;
+  if (!est) {
+    try {
+      const saved = localStorage.getItem('sunuschool_establishment');
+      if (saved) est = JSON.parse(saved);
+    } catch(e) {}
+  }
   if (!est) return;
 
   const isDaara = est.type === 'DAARA';
   const defaultWaveUrl = est.waveUrlPaiement || "https://pay.wave.com/m/M_sn_FEQdl8TlbLnA/c/sn/";
   const defaultWaveNum = est.waveNumero || est.phone || "+221 77 106 48 77";
-  const defaultWaveNom = est.waveNomMarchand || (isDaara ? (isDaara ? "Mon Daara Moderne" : "Mon Établissement") : (est.name || (est.name || "Caisse Établissement")));
+  const defaultWaveNom = est.waveNomMarchand || (isDaara ? "Mon Daara Moderne" : (est.name || "Caisse Établissement"));
 
   const waveNumInput = document.getElementById('wsCfgWaveNumero');
   if (waveNumInput) waveNumInput.value = defaultWaveNum;
@@ -16893,7 +17194,7 @@ function initWsPayConfig(est) {
   if (omNumInput) omNumInput.value = est.omNumero || est.phone || "+221 77 123 45 67";
 
   const omNomInput = document.getElementById('wsCfgOmNomMarchand');
-  if (omNomInput) omNomInput.value = est.omNomMarchand || (isDaara ? (est.name || "CAISSE DAARA") : (est.name || (est.name || "CAISSE ÉTABLISSEMENT")));
+  if (omNomInput) omNomInput.value = est.omNomMarchand || (isDaara ? (est.name || "CAISSE DAARA") : (est.name || "CAISSE ÉTABLISSEMENT"));
 
   updateWsOmUssdPreview(defaultOmCode);
 
@@ -16901,7 +17202,7 @@ function initWsPayConfig(est) {
   if (bqNomInput) bqNomInput.value = est.banqueNom || "CBAO Groupe Attijariwafa Bank";
 
   const bqTitulaireInput = document.getElementById('wsCfgBanqueTitulaire');
-  if (bqTitulaireInput) bqTitulaireInput.value = est.banqueTitulaire || (isDaara ? (isDaara ? "MON DAARA MODERNE" : "MON ÉTABLISSEMENT") : (est.name || (est.name || "CAISSE ÉTABLISSEMENT")));
+  if (bqTitulaireInput) bqTitulaireInput.value = est.banqueTitulaire || (isDaara ? "MON DAARA MODERNE" : (est.name || "CAISSE ÉTABLISSEMENT"));
 
   const bqRibInput = document.getElementById('wsCfgBanqueRib');
   if (bqRibInput) bqRibInput.value = est.banqueRib || "SN012 01345 00123456789 22";
@@ -16943,6 +17244,12 @@ function downloadWsWaveQrCode() {
 
 function saveWsPayConfig() {
   if (!currentEstablishment) {
+    try {
+      const saved = localStorage.getItem('sunuschool_establishment');
+      if (saved) currentEstablishment = JSON.parse(saved);
+    } catch(e) {}
+  }
+  if (!currentEstablishment) {
     currentEstablishment = {
       name: "Groupe Scolaire Diamil",
       type: "ECOLE",
@@ -16963,28 +17270,43 @@ function saveWsPayConfig() {
   const bqTitulaire = document.getElementById('wsCfgBanqueTitulaire')?.value.trim();
   const bqRib = document.getElementById('wsCfgBanqueRib')?.value.trim();
 
-  if (wNum) currentEstablishment.waveNumero = wNum;
-  if (wNom) currentEstablishment.waveNomMarchand = wNom;
-  if (wUrl) currentEstablishment.waveUrlPaiement = wUrl;
+  currentEstablishment.waveNumero = wNum || "";
+  currentEstablishment.waveNomMarchand = wNom || currentEstablishment.name;
+  currentEstablishment.waveUrlPaiement = wUrl || "";
 
-  if (omCode) currentEstablishment.omCodeMarchand = omCode;
-  if (omNum) currentEstablishment.omNumero = omNum;
-  if (omNom) currentEstablishment.omNomMarchand = omNom;
+  currentEstablishment.omCodeMarchand = omCode || "";
+  currentEstablishment.omNumero = omNum || "";
+  currentEstablishment.omNomMarchand = omNom || currentEstablishment.name;
 
-  if (bqNom) currentEstablishment.banqueNom = bqNom;
-  if (bqTitulaire) currentEstablishment.banqueTitulaire = bqTitulaire;
-  if (bqRib) currentEstablishment.banqueRib = bqRib;
+  currentEstablishment.banqueNom = bqNom || "";
+  currentEstablishment.banqueTitulaire = bqTitulaire || currentEstablishment.name;
+  currentEstablishment.banqueRib = bqRib || "";
 
-  // Persistance dans localStorage pour le workspace
+  // 1. Sauvegarde dans localStorage pour le workspace
   localStorage.setItem('sunuschool_establishment', JSON.stringify(currentEstablishment));
 
-  // Synchronisation avec la base du dashboard SaaS (sse_saas_database)
+  // 2. Synchronisation dans sunuschool_establishments_registry
+  try {
+    const rawReg = localStorage.getItem('sunuschool_establishments_registry');
+    if (rawReg) {
+      const reg = JSON.parse(rawReg);
+      if (Array.isArray(reg)) {
+        const found = reg.find(e => e.id === currentEstablishment.id || (currentEstablishment.code && e.code === currentEstablishment.code) || (currentEstablishment.name && e.name === currentEstablishment.name));
+        if (found) {
+          Object.assign(found, currentEstablishment);
+          localStorage.setItem('sunuschool_establishments_registry', JSON.stringify(reg));
+        }
+      }
+    }
+  } catch(e) {}
+
+  // 3. Synchronisation avec sse_saas_database (pour le dashboard SaaS)
   try {
     const rawDb = localStorage.getItem('sse_saas_database');
     if (rawDb) {
       const db = JSON.parse(rawDb);
       if (Array.isArray(db.etablissements)) {
-        const found = db.etablissements.find(e => e.id === currentEstablishment.id || (currentEstablishment.code && e.code === currentEstablishment.code));
+        const found = db.etablissements.find(e => e.id === currentEstablishment.id || (currentEstablishment.code && e.code === currentEstablishment.code) || (currentEstablishment.name && e.name === currentEstablishment.name));
         if (found) {
           Object.assign(found, {
             waveNumero: currentEstablishment.waveNumero,
@@ -17002,6 +17324,35 @@ function saveWsPayConfig() {
       }
     }
   } catch(e) {}
+
+  // 4. Envoi asynchrone au backend
+  try {
+    const backendBaseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:5000' : '';
+    const etabTargetId = currentEstablishment.id || currentEstablishment.code || 'default';
+    fetch(`${backendBaseUrl}/api/etablissements/${etabTargetId}/finconfig`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        waveActif: true,
+        waveNumero: currentEstablishment.waveNumero,
+        waveNomMarchand: currentEstablishment.waveNomMarchand,
+        waveUrlPaiement: currentEstablishment.waveUrlPaiement,
+        omActif: true,
+        omCodeMarchand: currentEstablishment.omCodeMarchand,
+        omNumero: currentEstablishment.omNumero,
+        omNomMarchand: currentEstablishment.omNomMarchand,
+        banqueActif: true,
+        banqueNom: currentEstablishment.banqueNom,
+        banqueTitulaire: currentEstablishment.banqueTitulaire,
+        banqueRib: currentEstablishment.banqueRib,
+        updatedBy: currentEstablishment.directeurNom || "DIRECTION"
+      })
+    }).catch(() => {});
+  } catch(e) {}
+
+  // 5. Mettre à jour l'aperçu QR code dans l'interface
+  updateWsWaveQrPreview(currentEstablishment.waveUrlPaiement);
 
   showNotification(`✅ Coordonnées d'encaissement Wave & OM enregistrées avec succès pour ${currentEstablishment.name} !`);
   logAuditEvent('Mise à jour Coordonnées d\'Encaissement', `Coordonnées Wave (${wNom || 'Marchand'} - ${wNum || ''}) et OM (${omCode || ''}) modifiées par la Direction.`);
@@ -17340,5 +17691,76 @@ function closePrivacyPolicyModal() {
   }
 }
 
+function openLegalNoticeModal() {
+  const modal = document.getElementById('legalNoticeModal');
+  if (modal) {
+    modal.classList.add('active');
+    modal.style.display = 'flex';
+    modal.style.opacity = '1';
+    modal.style.pointerEvents = 'all';
+    modal.style.visibility = 'visible';
+    logAuditEvent('Consultation Mentions Légales', 'Consultation des mentions légales officielles SunuSchool Express.');
+  }
+}
+
+function closeLegalNoticeModal() {
+  const modal = document.getElementById('legalNoticeModal');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.style.display = 'none';
+    modal.style.opacity = '0';
+    modal.style.pointerEvents = 'none';
+    modal.style.visibility = 'hidden';
+  }
+}
+
+async function checkBictorysReturnUrl() {
+  if (typeof window === 'undefined' || !window.location?.search) return;
+  const params = new URLSearchParams(window.location.search);
+  const isSuccess = params.get('payment_success') === 'true';
+  const isCancelled = params.get('payment_cancelled') === 'true';
+  const etabId = params.get('etab_id');
+
+  if (!isSuccess && !isCancelled) return;
+
+  if (isCancelled) {
+    showNotification('⚠️ Le paiement Bictorys a été annulé. Vous pouvez réessayer à tout moment.');
+    return;
+  }
+
+  if (isSuccess && etabId) {
+    const origins = [
+      (window.location.origin && window.location.protocol.startsWith('http')) ? window.location.origin : null,
+      'https://sunuschoolexpress.onrender.com'
+    ].filter(Boolean);
+
+    for (const base of origins) {
+      try {
+        const res = await fetch(`${base}/api/subscriptions/status/${encodeURIComponent(etabId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.isActivated && data.etablissement) {
+            currentEstablishment = data.etablissement;
+            try {
+              localStorage.setItem('sunuschool_establishment', JSON.stringify(currentEstablishment));
+              localStorage.setItem('sunuschool_active_workspace', JSON.stringify(currentEstablishment));
+              if (typeof saveEstablishmentToRegistry === 'function') saveEstablishmentToRegistry(currentEstablishment);
+            } catch (e) {}
+            showNotification(`🎉 Paiement Bictorys confirmé ! Bienvenue sur SunuSchool Express, ${currentEstablishment.name}.`);
+            if (typeof activateDedicatedWorkspace === 'function') {
+              activateDedicatedWorkspace(currentEstablishment);
+            }
+            break;
+          }
+        }
+      } catch (err) {}
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', checkBictorysReturnUrl);
+
 window.openPrivacyPolicyModal = openPrivacyPolicyModal;
 window.closePrivacyPolicyModal = closePrivacyPolicyModal;
+window.openLegalNoticeModal = openLegalNoticeModal;
+window.closeLegalNoticeModal = closeLegalNoticeModal;

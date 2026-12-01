@@ -468,15 +468,13 @@ function importOrUpdateEstablishmentInDb(portalEst) {
     (e.name && e.name.trim().toLowerCase() === normName)
   );
 
-  let price = 45000;
+  let price = 35000;
   const pPlan = (portalEst.plan || '').toLowerCase();
-  if (pPlan.includes('85') || pPlan.includes('premium')) price = 85000;
-  else if (pPlan.includes('75')) price = 75000;
-  else if (pPlan.includes('65') || pPlan.includes('institut')) price = 65000;
-  else if (pPlan.includes('55') || pPlan.includes('pro')) price = 55000;
-  else if (pPlan.includes('20') || pPlan.includes('starter')) price = 20000;
-  else if (pPlan.includes('35') || pPlan.includes('daara')) price = 35000;
-  else if (pPlan.includes('700')) price = 70000;
+  if (pPlan.includes('250') || (pPlan.includes('daara') && pPlan.includes('annuel'))) price = 250000;
+  else if (pPlan.includes('45') || pPlan.includes('premium')) price = 45000;
+  else if (pPlan.includes('35') || pPlan.includes('pro')) price = 35000;
+  else if (pPlan.includes('25') || (pPlan.includes('institut') && pPlan.includes('starter')) || (pPlan.includes('daara') && pPlan.includes('standard'))) price = 25000;
+  else if (pPlan.includes('20') || pPlan.includes('starter') || pPlan.includes('promo')) price = 20000;
 
   let code = portalEst.code || `SSE-SN-${Math.floor(1000 + Math.random() * 9000)}`;
   if (code === 'SSE-SN-1786' && !normName.includes('diamil')) {
@@ -505,7 +503,7 @@ function importOrUpdateEstablishmentInDb(portalEst) {
       phone: portalEst.phone || '+221 77 555 44 33',
       email: portalEst.email || `direction@${slug}.sn`,
       directeurNom: (portalEst.directeurNom && portalEst.directeurNom !== 'Dir. Le' && portalEst.directeurNom !== 'Le') ? portalEst.directeurNom : (portalEst.name ? `Direction ${portalEst.name}` : 'Direction Générale'),
-      plan: portalEst.plan || 'Formule Premium École (85 000 FCFA/mois)',
+      plan: portalEst.plan || 'Formule Premium École (45 000 FCFA/mois)',
       prixMensuel: price,
       statut: portalEst.statut || "EN_ATTENTE_VALIDATION",
       statutAbonnement: portalEst.statutAbonnement || portalEst.statut || "EN_ATTENTE_VALIDATION",
@@ -702,7 +700,7 @@ function renderSidebar() {
   const userAvatar = document.getElementById('userAvatar');
 
   // Mise à jour du rappel de la formule souscrite (Sidebar & Header)
-  const rawPlan = etab && etab.plan ? etab.plan : (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : (isInstitut ? 'Institut Pro (75 000 FCFA/mois)' : 'Formule École Pro (55 000 FCFA/mois)'));
+  const rawPlan = etab && etab.plan ? etab.plan : (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : (isInstitut ? 'Institut Pro (35 000 FCFA/mois)' : 'Formule École Pro (35 000 FCFA/mois)'));
   const cleanPlan = rawPlan.toLowerCase().startsWith('formule') || rawPlan.toLowerCase().startsWith('pack') || rawPlan.toLowerCase().startsWith('option') ? rawPlan : `Formule ${rawPlan}`;
   const planLower = cleanPlan.toLowerCase();
   
@@ -1485,7 +1483,7 @@ function renderRoleBanner() {
     `;
   } else {
     // ADMIN_DIRECTEUR
-    const rawPlan = etab && etab.plan ? etab.plan : (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : 'Formule École Pro (55 000 FCFA/mois)');
+    const rawPlan = etab && etab.plan ? etab.plan : (isDaara ? 'Pack Internat Promo Daara (20 000 FCFA/mois)' : 'Formule École Pro (35 000 FCFA/mois)');
     const cleanPlan = rawPlan.toLowerCase().startsWith('formule') || rawPlan.toLowerCase().startsWith('pack') || rawPlan.toLowerCase().startsWith('option') ? rawPlan : `Formule ${rawPlan}`;
     const planLower = cleanPlan.toLowerCase();
     const planIcon = (isDaara || planLower.includes('daara')) ? (planLower.includes('annuel') || planLower.includes('sérénité') ? '👑' : (planLower.includes('promo') ? '🏷️' : '🕌')) : (planLower.includes('premium') ? '👑' : (planLower.includes('pro') ? '⚡' : '🌱'));
@@ -4028,7 +4026,7 @@ function renderSuperAdminClients() {
   // Calcul du MRR et métriques globales
   const mrr = etabs.reduce((acc, e) => acc + (Number(e.prixMensuel) || 0), 0);
   const totalEleves = eleves.length;
-  const adhesionTotal = etabs.filter(e => e.fraisAdhesionPayes).length * 10000;
+  const adhesionTotal = etabs.filter(e => e.fraisAdhesionPayes).length * 5000;
 
   const elMrr = document.getElementById('saasMrrTotal');
   if (elMrr) elMrr.textContent = `${mrr.toLocaleString()} F`;
@@ -5779,6 +5777,22 @@ function saveEstablishmentFinConfig() {
   // Sauvegarde locale persistante (ACID)
   saveDataStore();
 
+  // Synchronisation avec l'établissement actif pour le Workspace et l'Espace Parent
+  try {
+    localStorage.setItem('sunuschool_establishment', JSON.stringify(etab));
+    const regRaw = localStorage.getItem('sunuschool_establishments_registry');
+    if (regRaw) {
+      const reg = JSON.parse(regRaw);
+      if (Array.isArray(reg)) {
+        const match = reg.find(e => e.id === etab.id || (etab.code && e.code === etab.code) || (etab.name && e.name === etab.name));
+        if (match) {
+          Object.assign(match, etab);
+          localStorage.setItem('sunuschool_establishments_registry', JSON.stringify(reg));
+        }
+      }
+    }
+  } catch(e) {}
+
   // Envoi asynchrone au backend si disponible
   try {
     const backendBaseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
@@ -7517,7 +7531,7 @@ function checkDashboardAuthGuard() {
               overlay.style.display = 'flex';
               const errEl = document.getElementById('guardErrorAlert');
               if (errEl) {
-                errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en attente de validation administrative :</strong><br>Le compte pour « <strong>${match.name}</strong> » (Code: <code>${match.code}</code>) a bien été transmis mais est <strong>en attente de contrôle par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de la réception de votre virement Wave (10 000 FCFA), l'accès à ce tableau de bord sera débloqué.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${match.name} (Code: ${match.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
+                errEl.innerHTML = `⏳ <strong>Dossier d'adhésion en attente de validation administrative :</strong><br>Le compte pour « <strong>${match.name}</strong> » (Code: <code>${match.code}</code>) a bien été transmis mais est <strong>en attente de contrôle par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de la réception de votre virement Wave (5 000 FCFA), l'accès à ce tableau de bord sera débloqué.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je souhaite activer mon établissement ${match.name} (Code: ${match.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Contacter l'administrateur par WhatsApp (+221 76 150 39 38)</a>`;
                 errEl.style.display = 'block';
               }
             }
@@ -7742,7 +7756,7 @@ async function handleDashboardAuthUnlock(e) {
       secretKey: "ADM-6202",
       directeurNom: "Direction ucadschool",
       plan: "Formule École Pro",
-      prixMensuel: 55000,
+      prixMensuel: 35000,
       effectif: 0,
       statut: "ACTIF",
       statutAbonnement: "ACTIF",
@@ -7765,7 +7779,7 @@ async function handleDashboardAuthUnlock(e) {
       secretKey: "ADM-8734",
       directeurNom: "Direction Souadou Excellence",
       plan: "Formule École Pro",
-      prixMensuel: 55000,
+      prixMensuel: 35000,
       effectif: 0,
       statut: "ACTIF",
       statutAbonnement: "ACTIF",
@@ -7831,7 +7845,7 @@ async function handleDashboardAuthUnlock(e) {
 
     if (!isApproved) {
       if (errEl) {
-        errEl.innerHTML = `⏳ <strong>Compte en attente de validation administrative :</strong><br>Le dossier pour « <strong>${foundEtab.name}</strong> » (Code: <code>${foundEtab.code}</code>) est <strong>en attente de validation par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de votre virement Wave de 10 000 FCFA par l'administrateur, votre accès sera activé.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je transmets ma preuve pour activer mon établissement ${foundEtab.name} (Code: ${foundEtab.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Envoyer preuve de virement par WhatsApp</a>`;
+        errEl.innerHTML = `⏳ <strong>Compte en attente de validation administrative :</strong><br>Le dossier pour « <strong>${foundEtab.name}</strong> » (Code: <code>${foundEtab.code}</code>) est <strong>en attente de validation par l'Administrateur SunuSchool-Express</strong>.<br>Dès vérification de votre virement Wave de 5 000 FCFA) par l'administrateur, votre accès sera activé.<br><a href="https://wa.me/221761503938?text=${encodeURIComponent(`Bonjour SunuSchoolExpress, je transmets ma preuve pour activer mon établissement ${foundEtab.name} (Code: ${foundEtab.code}).`)}" target="_blank" style="color: #00D2B4; font-weight: 700; text-decoration: underline; margin-top: 0.5rem; display: inline-block;">💬 Envoyer preuve de virement par WhatsApp</a>`;
         errEl.style.display = 'block';
       }
       return;
